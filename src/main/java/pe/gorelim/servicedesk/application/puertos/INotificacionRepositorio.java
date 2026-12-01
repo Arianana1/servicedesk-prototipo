@@ -11,4 +11,7 @@ public interface INotificacionRepositorio {
     Notificacion save(Notificacion notificacion);
 
     List<Notificacion> findByEstadoOrderByIdAsc(EstadoNotificacion estado);
+
+    /** Avisos de una incidencia en orden de creación (lectura para el Monitor SLA). */
+    List<Notificacion> findByIncidenciaIdOrderByIdAsc(Long incidenciaId);
 }

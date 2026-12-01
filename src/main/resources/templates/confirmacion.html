@@ -1,44 +1,71 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Incidencia registrada · Mesa de Ayuda OTI</title>
-    <link rel="stylesheet" th:href="@{/css/estilos.css}">
-</head>
+<head th:replace="~{fragmentos :: cabecera('Incidencia registrada')}"></head>
 <body>
-<header class="barra">
-    <strong>GORELIM · OTI — Mesa de Ayuda de TI</strong>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Cerrar sesión</button>
-    </form>
-</header>
-<main class="contenedor">
-    <section class="tarjeta" th:object="${resultado}">
-        <div class="alerta exito" role="status">La incidencia se registró correctamente.</div>
-        <h1>Código: <span class="codigo" th:text="*{codigo}">INC-202611-0001</span></h1>
-        <dl class="resumen">
-            <dt>Tipo</dt>
-            <dd th:text="*{tipo}">Caída de red</dd>
-            <dt>Categoría</dt>
-            <dd th:text="*{categoria}">INFRAESTRUCTURA</dd>
-            <dt>Prioridad</dt>
-            <dd th:text="*{prioridad}">CRITICA</dd>
-            <dt>Estado</dt>
-            <dd th:text="*{estado}">ABIERTA</dd>
-            <dt>Nivel</dt>
-            <dd th:text="*{nivel}">N1</dd>
-            <dt>Bandeja</dt>
-            <dd th:text="*{bandeja}">N1-INFRAESTRUCTURA</dd>
-            <dt>Inicio del ciclo SLA</dt>
-            <dd th:text="${inicioLima}">23/11/2026 09:00</dd>
-            <dt>Vencimiento del ciclo</dt>
-            <dd th:text="${venceLima}">23/11/2026 11:00</dd>
-        </dl>
-        <div class="acciones">
-            <a class="boton" th:href="@{/incidencias/nueva}">Registrar otra incidencia</a>
+<nav th:replace="~{fragmentos :: barra('registrar')}"></nav>
+<section th:replace="~{fragmentos :: barraDemo}"></section>
+
+<main class="container-xl py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <section class="sd-card p-4 p-md-5" th:object="${resultado}"
+                     th:with="cat=${@ui.categoria(resultado.categoria())},pri=${@ui.prioridad(resultado.prioridad())},est=${@ui.estado(resultado.estado())},niv=${@ui.nivel(resultado.nivel())}">
+                <div class="text-center mb-4">
+                    <span class="sd-check mb-3"><i class="bi bi-check-lg"></i></span>
+                    <h1 class="h4 sd-titulo mb-1">Incidencia registrada correctamente</h1>
+                    <p class="text-tenue mb-2">Comprobante de registro <span class="sd-cu ms-1">CU01</span></p>
+                    <div class="display-6 sd-codigo" th:text="*{codigo}">INC-202611-0001</div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="sd-contador h-100">
+                            <div class="small text-tenue mb-1"><i class="bi bi-tags me-1"></i>Tipo y categoría</div>
+                            <div class="fw-semibold" th:text="*{tipo}">Caída de red</div>
+                            <span class="sd-badge mt-2" th:classappend="${cat.clase()}"><i class="bi" th:classappend="${cat.icono()}"></i><span th:text="${cat.etiqueta()}">Infraestructura</span></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="sd-contador h-100">
+                            <div class="small text-tenue mb-1"><i class="bi bi-flag me-1"></i>Prioridad y estado</div>
+                            <span class="sd-badge" th:classappend="${pri.clase()}" data-bs-toggle="tooltip" th:title="${pri.ayuda()}">
+                                <i class="bi" th:classappend="${pri.icono()}"></i><span th:text="${pri.etiqueta()}">Crítica</span></span>
+                            <span class="sd-badge ms-1" th:classappend="${est.clase()}"><i class="bi" th:classappend="${est.icono()}"></i><span th:text="${est.etiqueta()}">Abierta</span></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="sd-contador h-100">
+                            <div class="small text-tenue mb-1"><i class="bi bi-inbox me-1"></i>Nivel y bandeja asignada</div>
+                            <span class="sd-badge" th:classappend="${niv.clase()}"><i class="bi" th:classappend="${niv.icono()}"></i><span th:text="${niv.etiqueta()}">N1</span></span>
+                            <div class="fw-semibold mt-2" th:text="*{bandeja}">N1-INFRAESTRUCTURA</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="sd-contador h-100">
+                            <div class="small text-tenue mb-1"><i class="bi bi-stopwatch me-1"></i>Ciclo SLA N1 (hora de Lima)</div>
+                            <div><i class="bi bi-play-fill text-success"></i> Inicio: <strong th:text="${inicioLima}">23/11/2026 09:00</strong></div>
+                            <div><i class="bi bi-flag-fill text-danger"></i> Vence: <strong th:text="${venceLima}">23/11/2026 11:00</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-primary d-flex gap-2 small" role="note">
+                    <i class="bi bi-info-circle-fill fs-5"></i>
+                    <span>Se registraron el evento de <strong>creación</strong> en el historial y un <strong>aviso</strong> para la bandeja
+                        <strong th:text="*{bandeja}">N1</strong>. Si el plazo hábil se consume al 80 %, la regla <strong>CU09</strong> emitirá una
+                        alerta; si vence, <strong>CU10</strong> escalará la incidencia automáticamente.</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-center no-imprimir">
+                    <a class="btn btn-primary" th:href="@{/monitor}"><i class="bi bi-activity me-1"></i>Ver en el Monitor SLA</a>
+                    <a class="btn btn-outline-primary" th:href="@{/incidencias/nueva}"><i class="bi bi-plus-square me-1"></i>Registrar otra incidencia</a>
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir comprobante</button>
+                </div>
+            </section>
         </div>
-    </section>
+    </div>
 </main>
+
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
 </body>
 </html>

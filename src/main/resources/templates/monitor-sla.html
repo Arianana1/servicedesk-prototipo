@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Monitor SLA')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: barra('monitor')}"></nav>
+<section th:replace="~{fragmentos :: barraDemo}"></section>
+
+<main class="container-xl py-4">
+    <!-- Encabezado -->
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h1 class="h3 sd-titulo mb-0"><i class="bi bi-activity me-2"></i>Monitor SLA</h1>
+                <span class="sd-cu" data-bs-toggle="tooltip" title="Hace visibles el registro (CU01), la alerta del 80 % (CU09) y el escalamiento automático (CU10)">CU01 · CU09 · CU10</span>
+                <span class="badge text-bg-light border"><i class="bi bi-eye me-1"></i>Solo lectura</span>
+            </div>
+            <p class="text-tenue mb-0 mt-1">
+                <span th:if="${esUsuarioFinal}">Sus incidencias registradas y el avance de su SLA.</span>
+                <span th:if="${!esUsuarioFinal and puedeFiltrar and !verTodas}">Incidencias cuyo nivel vigente es
+                    <strong th:text="${@ui.nivel(nivelDelRol).etiqueta()}">N1</strong>.</span>
+                <span th:if="${!esUsuarioFinal and verTodas}">Todas las incidencias del prototipo.</span>
+                El monitor no permite atender ni modificar tickets: solo observa el control automático del SLA.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="btn-group btn-group-sm" role="group" th:if="${puedeFiltrar}" aria-label="Filtro de bandeja">
+                <a class="btn" th:classappend="${!verTodas} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/monitor(vista='mi-nivel')}">
+                    <i class="bi bi-inbox me-1"></i>Mi nivel</a>
+                <a class="btn" th:classappend="${verTodas} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/monitor(vista='todas')}">
+                    <i class="bi bi-collection me-1"></i>Todas</a>
+            </div>
+            <div class="form-check form-switch mb-0" title="Recarga el monitor cada 10 s para ver el despacho de avisos y las ejecuciones del Planificador SLA">
+                <input class="form-check-input js-auto" type="checkbox" role="switch" id="autoRecarga">
+                <label class="form-check-label small" for="autoRecarga"><i class="bi bi-arrow-repeat"></i> Actualizar cada 10 s</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contadores y leyenda del semáforo -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3" th:each="s : ${T(pe.gorelim.servicedesk.application.monitor.SemaforoSla).values()}"
+             th:if="${s.name() != 'DETENIDO'}" th:with="sim=${@ui.semaforo(s)}">
+            <div class="sd-contador h-100" th:classappend="${sim.clase()}" data-bs-toggle="tooltip" th:title="${sim.ayuda()}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small fw-semibold sd-sla-etiqueta"><i class="bi me-1" th:classappend="${sim.icono()}"></i><span th:text="${sim.etiqueta()}">En plazo</span></span>
+                </div>
+                <div class="valor mt-1" th:text="${#lists.size(incidencias.?[semaforo.name() == '__${s.name()}__'])}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <section class="sd-card p-5 text-center" th:if="${incidencias.isEmpty()}">
+        <i class="bi bi-inbox fs-1 text-tenue"></i>
+        <h2 class="h5 mt-2">No hay incidencias para mostrar</h2>
+        <p class="text-tenue mb-3" th:if="${esUsuarioFinal}">Registre una incidencia y siga aquí el avance de su SLA.</p>
+        <p class="text-tenue mb-3" th:unless="${esUsuarioFinal}">Cuando el Usuario Final registre una incidencia de su nivel, aparecerá aquí.
+            <a th:if="${puedeFiltrar and !verTodas}" th:href="@{/monitor(vista='todas')}">Ver todas</a></p>
+        <a class="btn btn-primary" th:if="${esUsuarioFinal}" th:href="@{/incidencias/nueva}"><i class="bi bi-plus-square me-1"></i>Registrar incidencia</a>
+    </section>
+
+    <!-- Tarjetas de incidencias -->
+    <div class="d-grid gap-4">
+        <article class="sd-card sd-ticket p-0" th:each="i, it : ${incidencias}"
+                 th:with="cat=${@ui.categoria(i.categoria())},pri=${@ui.prioridad(i.prioridad())},est=${@ui.estado(i.estado())},niv=${@ui.nivel(i.nivel())},sem=${@ui.semaforo(i.semaforo())},detalle='detalle-' + ${it.index},abierto=${it.first or #lists.size(i.eventos()) > 1}"
+                 th:classappend="${sem.clase()}" th:attr="data-codigo=${i.codigo()}">
+            <div class="p-4">
+                <!-- Cabecera del ticket -->
+                <div class="d-flex flex-wrap gap-3 align-items-start">
+                    <span class="sd-icono-cat" data-bs-toggle="tooltip" th:title="${cat.etiqueta()}"><i class="bi" th:classappend="${cat.icono()}"></i></span>
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="sd-codigo fs-5" th:text="${i.codigo()}">INC-202611-0001</span>
+                            <span class="sd-badge" th:classappend="${pri.clase()}" data-bs-toggle="tooltip" th:title="${pri.ayuda()}">
+                                <i class="bi" th:classappend="${pri.icono()}"></i><span th:text="${pri.etiqueta()}">Crítica</span></span>
+                            <span class="sd-badge" th:classappend="${est.clase()}" data-bs-toggle="tooltip" th:title="${est.ayuda()}">
+                                <i class="bi" th:classappend="${est.icono()}"></i><span th:text="${est.etiqueta()}">Abierta</span></span>
+                            <span class="sd-badge" th:classappend="${niv.clase()}" data-bs-toggle="tooltip" th:title="${niv.ayuda()}">
+                                <i class="bi" th:classappend="${niv.icono()}"></i><span th:text="${niv.etiqueta()}">N1</span></span>
+                            <span class="sd-badge categoria-infra"><i class="bi bi-inbox"></i><span th:text="${i.bandeja()}">N1-INFRAESTRUCTURA</span></span>
+                        </div>
+                        <div class="mt-1 fw-semibold" th:text="${i.tipo()}">Caída de red</div>
+                        <div class="small text-tenue">
+                            <span><i class="bi bi-building me-1"></i><span th:text="${i.area()}">Logística</span></span>
+                            <span class="ms-3"><i class="bi bi-person me-1"></i><span th:text="${i.solicitante()}">ufinal</span></span>
+                            <span class="ms-3"><i class="bi bi-calendar-plus me-1"></i><span th:text="${i.registradaLima()}">23/11/2026 08:00</span></span>
+                            <span class="ms-3"><i class="bi me-1" th:classappend="${i.categoria().name() == 'INFRAESTRUCTURA'} ? 'bi-upc-scan' : 'bi-app-indicator'"></i><span th:text="${i.datoPropio()}">PAT-00123</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de progreso del ciclo SLA -->
+                <div class="mt-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+                        <div>
+                            <span class="sd-sla-etiqueta" data-bs-toggle="tooltip" th:title="${sem.ayuda()}">
+                                <i class="bi sd-pulso" th:classappend="${sem.icono()}"></i> <span th:text="${sem.etiqueta()}">En plazo</span>
+                            </span>
+                            <span class="small text-tenue ms-2">
+                                Ciclo <strong th:text="${i.numeroCiclo()}">1</strong> de <span th:text="${i.totalCiclos()}">1</span>
+                                · nivel <strong th:text="${@ui.nivel(i.nivelCiclo()).etiqueta()}">N1</strong>
+                                · plazo <span th:text="${@ui.duracion(i.plazoMinutos())}">2 h</span> hábiles
+                            </span>
+                        </div>
+                        <div class="text-end">
+                            <span class="fs-5 fw-bold sd-sla-etiqueta" th:text="${@ui.porcentaje(i.consumo())}">0,0 %</span>
+                        </div>
+                    </div>
+                    <div class="progress sd-progreso" role="progressbar" th:aria-valuenow="${i.consumoBarra()}" aria-valuemin="0" aria-valuemax="100"
+                         th:attr="aria-label='Consumo del ciclo SLA de ' + ${i.codigo()}">
+                        <div class="progress-bar" th:style="'width:' + ${i.consumoBarra()} + '%'"></div>
+                        <span class="sd-umbral" th:style="'left:' + ${i.umbral()} + '%'"
+                              th:attr="data-etiqueta=${'Alerta ' + #numbers.formatDecimal(i.umbral(), 1, 0) + ' % · CU09'}"></span>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between small text-tenue mt-2 gap-2">
+                        <span><i class="bi bi-play-fill"></i> Inicio <span th:text="${i.inicioCicloLima()}">23/11/2026 08:00</span></span>
+                        <span><i class="bi bi-hourglass-split"></i> Consumido <span th:text="${@ui.duracion(i.minutosConsumidos())}">0 min</span>
+                            · restan <strong th:text="${@ui.duracion(i.minutosRestantes())}">2 h</strong></span>
+                        <span><i class="bi bi-flag-fill text-danger"></i> Vence <strong th:text="${i.venceLima()}">23/11/2026 10:00</strong> (Lima)</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                    <span class="small text-tenue"><i class="bi bi-journal-text me-1"></i><span th:text="${#lists.size(i.eventos())}">1</span> evento(s) ·
+                        <i class="bi bi-envelope ms-1 me-1"></i><span th:text="${#lists.size(i.avisos())}">1</span> aviso(s),
+                        <span th:text="${i.avisosPendientes()}">1</span> pendiente(s)</span>
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" th:attr="data-bs-target='#' + ${detalle},aria-controls=${detalle}"
+                            th:aria-expanded="${abierto}">
+                        <i class="bi bi-list-columns-reverse me-1"></i>Trazabilidad y avisos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detalle: línea de tiempo (RegistroHistorial) y avisos simulados (Notificacion) -->
+            <div class="collapse border-top" th:classappend="${abierto} ? 'show'" th:id="${detalle}">
+                <div class="row g-0">
+                    <div class="col-lg-6 p-4 border-end-lg">
+                        <h3 class="h6 sd-titulo mb-3"><i class="bi bi-clock-history me-1"></i>Línea de tiempo <span class="small text-tenue fw-normal">· RegistroHistorial</span></h3>
+                        <ol class="sd-timeline">
+                            <li th:each="e : ${i.eventos()}" th:with="ev=${@ui.evento(e.tipoEvento())}">
+                                <span class="sd-punto" th:classappend="${ev.clase()}" data-bs-toggle="tooltip" th:title="${ev.ayuda()}"><i class="bi" th:classappend="${ev.icono()}"></i></span>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <strong th:text="${ev.etiqueta()}">Creación · CU01</strong>
+                                    <span class="small text-tenue"><i class="bi bi-clock me-1"></i><span th:text="${e.instanteLima()}">23/11/2026 08:00</span></span>
+                                    <span class="sd-badge nivel-n1" th:if="${e.nivelCiclo() != null}">ciclo <span th:text="${@ui.nivel(e.nivelCiclo()).etiqueta()}">N1</span></span>
+                                </div>
+                                <div class="small text-tenue" th:text="${e.detalle()}">Detalle del evento</div>
+                            </li>
+                        </ol>
+                    </div>
+                    <div class="col-lg-6 p-4">
+                        <h3 class="h6 sd-titulo mb-3"><i class="bi bi-envelope-paper me-1"></i>Avisos simulados <span class="small text-tenue fw-normal">· Notificacion</span></h3>
+                        <div class="d-grid gap-2 sd-avisos">
+                            <div class="sd-aviso" th:each="a : ${i.avisos()}" th:with="av=${@ui.aviso(a.estado())}">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <span class="fw-semibold"><i class="bi bi-person-lines-fill me-1"></i><span th:text="${a.destinatario()}">N1-INFRAESTRUCTURA</span></span>
+                                    <span class="sd-badge" th:classappend="${av.clase()}" data-bs-toggle="tooltip" th:title="${av.ayuda()}">
+                                        <i class="bi" th:classappend="${av.icono()}"></i><span th:text="${av.etiqueta()}">Pendiente</span></span>
+                                </div>
+                                <div class="small fw-semibold mt-1" th:text="${a.asunto()}">Asunto</div>
+                                <div class="small text-tenue" th:text="${a.mensaje()}">Mensaje</div>
+                                <div class="small text-tenue mt-1">
+                                    <i class="bi bi-clock me-1"></i>Creado <span th:text="${a.creadaLima()}">23/11/2026 08:00</span>
+                                    <span th:if="${!#strings.isEmpty(a.enviadaLima())}"> · enviado <span th:text="${a.enviadaLima()}">08:00</span></span>
+                                    · intentos <span th:text="${a.intentos()}">0</span>/3
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script>
+    (function () {
+        // Recarga automática opcional (se recuerda en este navegador).
+        var interruptor = document.querySelector('.js-auto');
+        var clave = 'monitorSla.autoRecarga';
+        var activo = false;
+        try { activo = localStorage.getItem(clave) === '1'; } catch (e) { activo = false; }
+        interruptor.checked = activo;
+        var temporizador = null;
+        function programar() {
+            clearInterval(temporizador);
+            if (interruptor.checked) { temporizador = setInterval(function () { window.location.reload(); }, 10000); }
+        }
+        interruptor.addEventListener('change', function () {
+            try { localStorage.setItem(clave, interruptor.checked ? '1' : '0'); } catch (e) { /* sin almacenamiento local */ }
+            programar();
+        });
+        programar();
+    })();
+</script>
+</body>
+</html>

@@ -12,7 +12,25 @@ Sistemas de Información — FISI, UNMSM, 2026-2 (Caso B).
 | **CU10** Escalar incidencia automáticamente por SLA | Job `POST /internal/jobs/evaluar-sla` invocado por el Planificador SLA (N1 → N2 → Supervisor OTI) |
 | **Regla CU09** Monitorear y notificar alerta SLA (80 %) | En la misma ejecución del job, sin interfaz propia |
 
-Los demás casos de uso del catálogo (CU02–CU08, CU11–CU14) están fuera del alcance del prototipo. Los avisos se
+Los demás casos de uso del catálogo (CU02–CU08, CU11–CU14) están fuera del alcance del prototipo.
+
+## Interfaz web (Thymeleaf + Bootstrap 5 + Bootstrap Icons)
+
+| Vista | Quién | Qué muestra |
+|---|---|---|
+| `/login` | Todos | Inicio de sesión. En el perfil demo, botones que completan los usuarios de prueba. |
+| `/incidencias/nueva` | `ufinal` | Formulario guiado de CU01: selector visual de categoría, campo propio dinámico, validación conjunta (FE1). |
+| `/incidencias/confirmacion` | `ufinal` | Comprobante con código, prioridad, bandeja y ciclo SLA (imprimible). |
+| `/monitor` | Todos | **Monitor SLA de solo lectura**: semáforo y barra de consumo del ciclo (verde < 80 %, ámbar CU09, rojo CU10), línea de tiempo del `RegistroHistorial` y avisos simulados (`Notificacion`). |
+
+El Monitor SLA filtra según el rol: el Usuario Final ve sus incidencias; `tecn1` y `tecn2`, las de su nivel vigente
+(con la opción «Todas»); `sup`, todas. **No** permite atender, resolver, comentar, reabrir ni editar: solo observa el
+efecto de CU01, CU09 y CU10. La barra superior muestra el rol activo, la hora institucional de Lima y un menú
+«Cambiar usuario». Al iniciar sesión, el Usuario Final va al registro y los demás roles al Monitor SLA.
+
+En el perfil demo aparece la **barra de simulación**: +30 min, +1 h, +2 h, «Siguiente día hábil», fijar una fecha y
+**«Ejecutar Planificador SLA»**, que invoca la API interna como lo hace el planificador. El interruptor
+«Actualizar cada 10 s» del monitor permite ver cómo el despachador cambia los avisos de *Pendiente* a *Enviado*. Los avisos se
 simulan (tabla `notificacion` + log de la aplicación); no hay SMTP real ni integración con Active Directory.
 
 ## Requisitos
@@ -90,10 +108,17 @@ reduce el período del Planificador SLA a 15 s y habilita la consola H2.
 | `GET /demo/reloj` | Muestra la hora del reloj de demostración |
 | `POST /demo/reloj?instante=2026-11-23T09:40` | Fija el reloj (fecha y hora de **Lima**) |
 | `POST /demo/reloj?minutos=30` | Adelanta el reloj N minutos |
+| `POST /demo/reloj/siguiente-dia-habil` | Salta al siguiente día hábil a las 08:00 |
 | `DELETE /demo/reloj` | Vuelve al reloj real |
+| `POST /demo/planificador/ejecutar` | Ejecuta ahora el Planificador SLA y devuelve el resumen |
 | `/h2-console` | Consola H2 (JDBC URL `jdbc:h2:mem:servicedesk`, usuario `sa`, sin contraseña) |
 
-Guion de demostración (Figura 27):
+Guion de demostración desde la interfaz: inicie sesión como `ufinal`, registre una «Caída de red» con urgencia ALTA
+(Crítica, vence en 2 h hábiles), abra el Monitor SLA y use la barra de simulación: +1 h y luego +30 min (≈ 90 %) →
+«Ejecutar Planificador SLA» muestra la alerta CU09; +30 min → el ticket se escala a N2 (CU10). Cambie a `tecn2` para
+verlo en su bandeja y a `sup` para seguir hasta el vencimiento final.
+
+Guion de demostración con curl (Figura 27):
 
 ```bash
 curl -X POST "http://localhost:8080/demo/reloj?instante=2026-11-23T08:00"
@@ -132,10 +157,12 @@ Feriados 2026: 1/1, 2/4, 3/4, 1/5, 29/6, 28/7, 29/7, 30/8, 8/10, 1/11, 8/12, 25/
 
 ```
 pe.gorelim.servicedesk
-├── portal          RegistroIncidenciaController, FormularioIncidencia (+ login, registrar, confirmacion, error/403)
+├── portal          RegistroIncidenciaController, FormularioIncidencia, MonitorSlaController, ModeloComunPortal,
+│                   Iconografia (+ fragmentos, login, registrar, confirmacion, monitor-sla, error/403)
 ├── api             TicketsRestController, JobsSlaRestController, ManejadorErroresApi
 ├── entrada         EntradaRegistro (conversión común MultipartFile → ArchivoAdjunto; D06)
 ├── application     RegistrarIncidenciaUC, ValidadorRegistroIncidencia, EvaluarSlaJob, EscalarSlaUC, MonitorearSlaUC, DTO
+│   ├── monitor     ConsultarMonitorSla (solo lectura), VistaIncidenciaSla, VistaEventoSla, VistaAviso, SemaforoSla
 │   ├── puertos     IIncidenciaRepositorio, ICicloSlaRepositorio, IRegistroHistorialRepositorio, ...
 │   └── observadores ObservadorHistorialSla, ObservadorNotificacionesSla
 ├── domain          (sin Spring; solo metadatos JPA, ADR-03)
@@ -157,11 +184,13 @@ pe.gorelim.servicedesk
 
 ## Pruebas
 
-`./mvnw test` ejecuta **69 pruebas** (JUnit 5, AssertJ, MockMvc, Spring Security Test):
+`./mvnw test` ejecuta **73 pruebas** (JUnit 5, AssertJ, MockMvc, Spring Security Test): las 69 del informe y 4 de la interfaz.
 
 - **45 de caja negra** (`src/test/java/.../cajanegra`): CN01–CN51. Los casos CN40–CN46 se verifican en un único
   recorrido continuo del mismo ticket.
 - **24 de caja blanca y de patrones** (`src/test/java/.../cajablanca`): CB01–CB21, FM1, FM2 y CR1–CR3.
+- **4 complementarias de la interfaz** (`src/test/java/.../portal`): UI01–UI04 (filtro del Monitor SLA por rol,
+  paso de bandeja tras CU10, semáforo y trazabilidad de CU09, redirección por rol al iniciar sesión).
 
 Cada prueba muestra su código en `@DisplayName`. Resultados en `target/surefire-reports`; cobertura JaCoCo en
 `target/site/jacoco/index.html`. Las pruebas de integración usan un reloj controlado (`RelojPrueba`) y no programan

@@ -1,111 +1,232 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Registrar incidencia · Mesa de Ayuda OTI</title>
-    <link rel="stylesheet" th:href="@{/css/estilos.css}">
-</head>
+<head th:replace="~{fragmentos :: cabecera('Registrar incidencia')}"></head>
 <body>
-<header class="barra">
-    <strong>GORELIM · OTI — Mesa de Ayuda de TI</strong>
-    <form th:action="@{/logout}" method="post">
-        <span th:text="${usuario}">ufinal</span>
-        <button type="submit">Cerrar sesión</button>
-    </form>
-</header>
-<main class="contenedor">
-    <section class="tarjeta">
-        <h1>Registrar incidencia</h1>
+<nav th:replace="~{fragmentos :: barra('registrar')}"></nav>
+<section th:replace="~{fragmentos :: barraDemo}"></section>
 
-        <div class="alerta error" role="alert" th:if="${errores.containsKey('general')}"
-             th:text="${errores['general']}">Fallo temporal.</div>
-        <div class="alerta error" role="alert" th:if="${!errores.isEmpty() and !errores.containsKey('general')}">
-            Revise los campos marcados y vuelva a enviar el formulario.
+<main class="container-xl py-4">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="h3 sd-titulo mb-0"><i class="bi bi-plus-square me-2"></i>Registrar incidencia</h1>
+        <span class="sd-cu" data-bs-toggle="tooltip" title="Caso de uso CU01 — Registrar incidencia">CU01</span>
+    </div>
+    <p class="text-tenue mb-4">Complete los datos. El sistema valida todos los campos a la vez, calcula la prioridad y el
+        vencimiento en horas hábiles y asigna la bandeja N1 de la categoría.</p>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="alert alert-danger d-flex gap-2 align-items-start" role="alert" th:if="${errores.containsKey('general')}">
+                <i class="bi bi-database-x fs-5"></i>
+                <div><strong>Fallo temporal (FE3).</strong> <span th:text="${errores['general']}">Intente nuevamente.</span></div>
+            </div>
+            <div class="alert alert-warning d-flex gap-2 align-items-start" role="alert"
+                 th:if="${!errores.isEmpty() and !errores.containsKey('general')}">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <div>
+                    <strong>Revise los campos marcados (FE1).</strong> Se encontraron
+                    <span th:text="${errores.size()}">2</span> error(es):
+                    <ul class="mb-0 mt-1 small">
+                        <li th:each="e : ${errores}" th:text="${e.value}">Mensaje</li>
+                    </ul>
+                </div>
+            </div>
+
+            <form class="sd-card p-4" th:action="@{/incidencias}" th:object="${formulario}" method="post"
+                  enctype="multipart/form-data" novalidate>
+
+                <!-- Paso 1: categoría (filtra los tipos y muestra el dato propio; la categoría real la define el tipo). -->
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="sd-paso">1</span><h2 class="h6 mb-0 fw-bold">Categoría</h2>
+                    <span class="small text-tenue">· Factory Method: cada categoría crea su propia incidencia</span>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <input type="radio" class="btn-check js-categoria" name="categoriaVisual" id="catInfra" value="INFRAESTRUCTURA" autocomplete="off">
+                        <label class="sd-categoria d-flex gap-3" for="catInfra">
+                            <i class="bi bi-hdd-network sd-icono-grande"></i>
+                            <span><strong class="d-block">Infraestructura</strong>
+                                <small class="text-tenue" th:text="${@ui.categoria(T(pe.gorelim.servicedesk.domain.modelo.Categoria).INFRAESTRUCTURA).ayuda()}">Redes y equipos.</small></span>
+                        </label>
+                    </div>
+                    <div class="col-sm-6">
+                        <input type="radio" class="btn-check js-categoria" name="categoriaVisual" id="catApps" value="APLICACIONES" autocomplete="off">
+                        <label class="sd-categoria d-flex gap-3" for="catApps">
+                            <i class="bi bi-window-desktop sd-icono-grande"></i>
+                            <span><strong class="d-block">Aplicaciones</strong>
+                                <small class="text-tenue" th:text="${@ui.categoria(T(pe.gorelim.servicedesk.domain.modelo.Categoria).APLICACIONES).ayuda()}">Sistemas.</small></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Paso 2: datos generales (validados juntos por ValidadorRegistroIncidencia). -->
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="sd-paso">2</span><h2 class="h6 mb-0 fw-bold">Datos de la incidencia</h2>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="tipoId" class="form-label fw-semibold"><i class="bi bi-tags me-1"></i>Tipo de incidencia</label>
+                        <select class="form-select" th:field="*{tipoId}" th:classappend="${errores.containsKey('tipoId')} ? 'is-invalid'">
+                            <option value="">— Seleccione —</option>
+                            <option th:each="tipo : ${tipos}" th:value="${tipo.id}" th:text="${tipo.nombre}"
+                                    th:attr="data-categoria=${tipo.categoria},data-criticidad=${tipo.criticidad}">Tipo</option>
+                        </select>
+                        <div class="invalid-feedback" th:text="${errores['tipoId']}"></div>
+                        <div class="form-text js-criticidad"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="areaId" class="form-label fw-semibold"><i class="bi bi-building me-1"></i>Área institucional</label>
+                        <select class="form-select" th:field="*{areaId}" th:classappend="${errores.containsKey('areaId')} ? 'is-invalid'">
+                            <option value="">— Seleccione —</option>
+                            <option th:each="area : ${areas}" th:value="${area.id}" th:text="${area.nombre}">Área</option>
+                        </select>
+                        <div class="invalid-feedback" th:text="${errores['areaId']}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="form-label fw-semibold d-block mb-2"><i class="bi bi-speedometer2 me-1"></i>Urgencia
+                        <i class="bi bi-question-circle text-tenue" data-bs-toggle="tooltip"
+                           title="La prioridad resulta de la criticidad del tipo × la urgencia (Tabla 3, MatrizPrioridad)."></i></span>
+                    <div class="btn-group w-100" role="group" aria-label="Urgencia"
+                         th:classappend="${errores.containsKey('urgencia')} ? 'border border-danger rounded'">
+                        <th:block th:each="u, it : ${urgencias}">
+                            <input type="radio" class="btn-check" th:field="*{urgencia}" th:value="${u}" autocomplete="off">
+                            <label class="btn btn-outline-primary" th:for="${#ids.prev('urgencia')}">
+                                <i class="bi" th:classappend="${it.index == 0} ? 'bi-lightning-charge-fill' : (${it.index == 1} ? 'bi-dash-circle' : 'bi-arrow-down-circle')"></i>
+                                <span th:text="${u}">ALTA</span>
+                            </label>
+                        </th:block>
+                    </div>
+                    <div class="text-danger small mt-1" th:if="${errores.containsKey('urgencia')}" th:text="${errores['urgencia']}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="descripcion" class="form-label fw-semibold"><i class="bi bi-card-text me-1"></i>Descripción</label>
+                    <textarea class="form-control" rows="4" th:field="*{descripcion}" maxlength="1000"
+                              th:classappend="${errores.containsKey('descripcion')} ? 'is-invalid'"
+                              placeholder="Describa qué ocurre, desde cuándo y a quiénes afecta."></textarea>
+                    <div class="invalid-feedback" th:text="${errores['descripcion']}"></div>
+                    <div class="form-text d-flex justify-content-between">
+                        <span>Entre 10 y 1000 caracteres.</span><span class="js-contador">0 / 1000</span>
+                    </div>
+                </div>
+
+                <!-- Paso 3: dato propio de la categoría (validado por el creador concreto al instanciar la subclase). -->
+                <div class="d-flex align-items-center gap-2 mb-3 mt-4">
+                    <span class="sd-paso">3</span><h2 class="h6 mb-0 fw-bold">Dato propio de la categoría</h2>
+                </div>
+                <p class="small text-tenue js-sin-categoria mb-3"><i class="bi bi-hand-index me-1"></i>Elija una categoría o un tipo para ver el campo que corresponde.</p>
+                <div class="mb-3 dato-propio" data-categoria="INFRAESTRUCTURA">
+                    <label for="codigoEquipo" class="form-label fw-semibold"><i class="bi bi-upc-scan me-1"></i>Código patrimonial o ubicación del equipo</label>
+                    <input type="text" class="form-control" th:field="*{codigoEquipo}" maxlength="100" placeholder="Ej.: PAT-00123 o Piso 3, sala de servidores"
+                           th:classappend="${errores.containsKey('codigoEquipo')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:text="${errores['codigoEquipo']}"></div>
+                </div>
+                <div class="mb-3 dato-propio" data-categoria="APLICACIONES">
+                    <label for="sistemaAfectado" class="form-label fw-semibold"><i class="bi bi-app-indicator me-1"></i>Sistema afectado</label>
+                    <input type="text" class="form-control" th:field="*{sistemaAfectado}" maxlength="100" placeholder="Ej.: Sistema de Planillas"
+                           th:classappend="${errores.containsKey('sistemaAfectado')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:text="${errores['sistemaAfectado']}"></div>
+                </div>
+
+                <!-- Paso 4: adjunto opcional (tamaño y firma real verificados por ValidadorAdjunto). -->
+                <div class="d-flex align-items-center gap-2 mb-3 mt-4">
+                    <span class="sd-paso">4</span><h2 class="h6 mb-0 fw-bold">Evidencia <span class="fw-normal text-tenue">(opcional)</span></h2>
+                </div>
+                <div class="mb-4">
+                    <input type="file" class="form-control" id="adjunto" name="adjunto"
+                           accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                           th:classappend="${errores.containsKey('adjunto')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:text="${errores['adjunto']}"></div>
+                    <div class="form-text"><i class="bi bi-file-earmark-check me-1"></i>JPG, PNG o PDF de hasta 10 MB. Se verifica el
+                        contenido real del archivo, no su extensión. Si corrige otros campos, vuelva a seleccionarlo.</div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-end border-top pt-3">
+                    <a class="btn btn-outline-secondary" th:href="@{/incidencias/nueva}"><i class="bi bi-x-lg me-1"></i>Cancelar</a>
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send-fill me-1"></i>Enviar incidencia</button>
+                </div>
+            </form>
         </div>
 
-        <form th:action="@{/incidencias}" th:object="${formulario}" method="post"
-              enctype="multipart/form-data" novalidate>
-
-            <div class="campo" th:classappend="${errores.containsKey('tipoId')} ? 'con-error'">
-                <label for="tipoId">Tipo de incidencia</label>
-                <select th:field="*{tipoId}">
-                    <option value="">— Seleccione —</option>
-                    <option th:each="tipo : ${tipos}" th:value="${tipo.id}" th:text="${tipo.nombre}"
-                            th:attr="data-categoria=${tipo.categoria}">Tipo</option>
-                </select>
-                <p class="error" th:if="${errores.containsKey('tipoId')}" th:text="${errores['tipoId']}"></p>
+        <aside class="col-lg-4">
+            <div class="sd-card p-4 mb-4">
+                <h2 class="h6 sd-titulo mb-3"><i class="bi bi-lightbulb me-1"></i>¿Qué ocurre al enviar? <span class="sd-cu ms-1">CU01</span></h2>
+                <ol class="list-unstyled d-grid gap-3 mb-0 small">
+                    <li class="d-flex gap-2"><i class="bi bi-ui-checks text-primary fs-5"></i><span><strong>Validación conjunta.</strong> Tipo, área, urgencia, descripción y adjunto se revisan a la vez.</span></li>
+                    <li class="d-flex gap-2"><i class="bi bi-diagram-2 text-primary fs-5"></i><span><strong>Factory Method.</strong> El creador de la categoría construye la incidencia y exige su dato propio.</span></li>
+                    <li class="d-flex gap-2"><i class="bi bi-grid-3x3-gap text-primary fs-5"></i><span><strong>Prioridad.</strong> Criticidad del tipo × urgencia (matriz de la Tabla 3).</span></li>
+                    <li class="d-flex gap-2"><i class="bi bi-calendar-week text-primary fs-5"></i><span><strong>Ciclo SLA N1.</strong> Lunes a viernes de 08:00 a 18:00 (Lima), sin feriados.</span></li>
+                    <li class="d-flex gap-2"><i class="bi bi-upc text-primary fs-5"></i><span><strong>Código único</strong> INC-AAAAMM-NNNN, historial de creación y aviso a la bandeja N1.</span></li>
+                </ol>
             </div>
-
-            <div class="campo" th:classappend="${errores.containsKey('areaId')} ? 'con-error'">
-                <label for="areaId">Área institucional</label>
-                <select th:field="*{areaId}">
-                    <option value="">— Seleccione —</option>
-                    <option th:each="area : ${areas}" th:value="${area.id}" th:text="${area.nombre}">Área</option>
-                </select>
-                <p class="error" th:if="${errores.containsKey('areaId')}" th:text="${errores['areaId']}"></p>
+            <div class="sd-card p-4">
+                <h2 class="h6 sd-titulo mb-3"><i class="bi bi-stopwatch me-1"></i>Plazo por ciclo (Tabla 4)</h2>
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead><tr><th>Prioridad</th><th>Plazo</th><th>Alerta 80 %</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${T(pe.gorelim.servicedesk.domain.modelo.Prioridad).values()}" th:with="s=${@ui.prioridad(p)}">
+                        <td><span class="sd-badge" th:classappend="${s.clase()}"><i class="bi" th:classappend="${s.icono()}"></i><span th:text="${s.etiqueta()}">Crítica</span></span></td>
+                        <td th:text="${p.name() == 'CRITICA'} ? '2 h' : (${p.name() == 'ALTA'} ? '4 h' : (${p.name() == 'MEDIA'} ? '8 h' : '24 h'))">2 h</td>
+                        <td th:text="${p.name() == 'CRITICA'} ? '1 h 36 min' : (${p.name() == 'ALTA'} ? '3 h 12 min' : (${p.name() == 'MEDIA'} ? '6 h 24 min' : '19 h 12 min'))">1 h 36 min</td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
-
-            <fieldset class="campo" th:classappend="${errores.containsKey('urgencia')} ? 'con-error'">
-                <legend>Urgencia</legend>
-                <div class="opciones">
-                    <label th:each="u : ${urgencias}">
-                        <input type="radio" th:field="*{urgencia}" th:value="${u}">
-                        <span th:text="${u}">ALTA</span>
-                    </label>
-                </div>
-                <p class="error" th:if="${errores.containsKey('urgencia')}" th:text="${errores['urgencia']}"></p>
-            </fieldset>
-
-            <div class="campo" th:classappend="${errores.containsKey('descripcion')} ? 'con-error'">
-                <label for="descripcion">Descripción</label>
-                <textarea th:field="*{descripcion}" maxlength="1000"></textarea>
-                <p class="ayuda">Entre 10 y 1000 caracteres.</p>
-                <p class="error" th:if="${errores.containsKey('descripcion')}" th:text="${errores['descripcion']}"></p>
-            </div>
-
-            <!-- Dato propio de la categoría: se muestra el que corresponde al tipo elegido. -->
-            <div class="campo dato-propio" data-categoria="INFRAESTRUCTURA"
-                 th:classappend="${errores.containsKey('codigoEquipo')} ? 'con-error'">
-                <label for="codigoEquipo">Código patrimonial o ubicación del equipo (Infraestructura)</label>
-                <input type="text" th:field="*{codigoEquipo}" maxlength="100">
-                <p class="error" th:if="${errores.containsKey('codigoEquipo')}" th:text="${errores['codigoEquipo']}"></p>
-            </div>
-            <div class="campo dato-propio" data-categoria="APLICACIONES"
-                 th:classappend="${errores.containsKey('sistemaAfectado')} ? 'con-error'">
-                <label for="sistemaAfectado">Sistema afectado (Aplicaciones)</label>
-                <input type="text" th:field="*{sistemaAfectado}" maxlength="100">
-                <p class="error" th:if="${errores.containsKey('sistemaAfectado')}" th:text="${errores['sistemaAfectado']}"></p>
-            </div>
-
-            <div class="campo" th:classappend="${errores.containsKey('adjunto')} ? 'con-error'">
-                <label for="adjunto">Adjunto (opcional)</label>
-                <input type="file" id="adjunto" name="adjunto"
-                       accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
-                <p class="ayuda">JPG, PNG o PDF de hasta 10 MB. Si corrige otros campos, vuelva a seleccionar el archivo.</p>
-                <p class="error" th:if="${errores.containsKey('adjunto')}" th:text="${errores['adjunto']}"></p>
-            </div>
-
-            <div class="acciones">
-                <button type="submit" class="boton">Enviar</button>
-                <a class="enlace" th:href="@{/incidencias/nueva}">Cancelar</a>
-            </div>
-        </form>
-    </section>
+        </aside>
+    </div>
 </main>
+
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
 <script>
     (function () {
         var tipo = document.getElementById('tipoId');
+        var opciones = Array.prototype.slice.call(tipo.options);
+        var radios = document.querySelectorAll('.js-categoria');
         var bloques = document.querySelectorAll('.dato-propio');
-        function actualizar() {
-            var opcion = tipo.options[tipo.selectedIndex];
-            var categoria = opcion ? opcion.getAttribute('data-categoria') : null;
-            bloques.forEach(function (bloque) {
-                bloque.hidden = bloque.getAttribute('data-categoria') !== categoria;
-            });
+        var aviso = document.querySelector('.js-sin-categoria');
+        var criticidad = document.querySelector('.js-criticidad');
+
+        function mostrarDatoPropio(categoria) {
+            bloques.forEach(function (b) { b.hidden = b.dataset.categoria !== categoria; });
+            aviso.hidden = !!categoria;
         }
-        tipo.addEventListener('change', actualizar);
-        actualizar();
+        function filtrarTipos(categoria) {
+            opciones.forEach(function (op) { op.hidden = !!op.dataset.categoria && op.dataset.categoria !== categoria; });
+            var elegida = tipo.options[tipo.selectedIndex];
+            if (elegida && elegida.dataset.categoria && elegida.dataset.categoria !== categoria) { tipo.value = ''; }
+        }
+        function describirCriticidad() {
+            var op = tipo.options[tipo.selectedIndex];
+            criticidad.innerHTML = op && op.dataset.criticidad
+                ? '<i class="bi bi-thermometer-half me-1"></i>Criticidad del tipo: <strong>' + op.dataset.criticidad + '</strong>' : '';
+        }
+        radios.forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                filtrarTipos(radio.value); mostrarDatoPropio(radio.value); describirCriticidad();
+            });
+        });
+        tipo.addEventListener('change', function () {
+            var op = tipo.options[tipo.selectedIndex];
+            var categoria = op ? op.dataset.categoria : null;
+            radios.forEach(function (r) { r.checked = r.value === categoria; });
+            if (categoria) { filtrarTipos(categoria); }
+            mostrarDatoPropio(categoria || null);
+            describirCriticidad();
+        });
+        // Estado inicial (también al volver con errores): la categoría se deduce del tipo elegido.
+        var inicial = tipo.options[tipo.selectedIndex];
+        var categoriaInicial = inicial && inicial.dataset.categoria;
+        radios.forEach(function (r) { r.checked = r.value === categoriaInicial; });
+        if (categoriaInicial) { filtrarTipos(categoriaInicial); }
+        mostrarDatoPropio(categoriaInicial || null);
+        describirCriticidad();
+
+        var descripcion = document.getElementById('descripcion');
+        var contador = document.querySelector('.js-contador');
+        function contar() { contador.textContent = descripcion.value.length + ' / 1000'; }
+        descripcion.addEventListener('input', contar);
+        contar();
     })();
 </script>
 </body>

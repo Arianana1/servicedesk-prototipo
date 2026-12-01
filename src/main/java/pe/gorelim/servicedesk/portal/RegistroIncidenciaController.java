@@ -44,7 +44,7 @@ public class RegistroIncidenciaController {
 
     @GetMapping("/")
     public String inicio() {
-        return "redirect:/incidencias/nueva";
+        return "redirect:/monitor";
     }
 
     @GetMapping("/incidencias/nueva")
@@ -76,8 +76,8 @@ public class RegistroIncidenciaController {
         if (!(model.getAttribute("resultado") instanceof RegistroResultado resultado)) {
             return "redirect:/incidencias/nueva";
         }
-        model.addAttribute("inicioLima", FormatoFecha.lima(resultado.inicioCiclo()));
-        model.addAttribute("venceLima", FormatoFecha.lima(resultado.venceEn()));
+        model.addAttribute("inicioLima", FormatoFecha.limaCorto(resultado.inicioCiclo()));
+        model.addAttribute("venceLima", FormatoFecha.limaCorto(resultado.venceEn()));
         return "confirmacion";
     }
 

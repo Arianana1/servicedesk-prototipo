@@ -14,6 +14,11 @@ public final class FormatoFecha {
     private FormatoFecha() {
     }
 
+    /** Fecha y hora de Lima sin sufijo, para la interfaz (dd/MM/yyyy HH:mm). */
+    public static String limaCorto(Instant instante) {
+        return instante == null ? "" : FORMATO.format(instante);
+    }
+
     public static String lima(Instant instante) {
         return instante == null ? "" : FORMATO.format(instante) + " (hora de Lima)";
     }

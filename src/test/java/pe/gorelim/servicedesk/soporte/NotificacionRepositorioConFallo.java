@@ -34,4 +34,9 @@ public class NotificacionRepositorioConFallo implements INotificacionRepositorio
     public List<Notificacion> findByEstadoOrderByIdAsc(EstadoNotificacion estado) {
         return real.findByEstadoOrderByIdAsc(estado);
     }
+
+    @Override
+    public List<Notificacion> findByIncidenciaIdOrderByIdAsc(Long incidenciaId) {
+        return real.findByIncidenciaIdOrderByIdAsc(incidenciaId);
+    }
 }

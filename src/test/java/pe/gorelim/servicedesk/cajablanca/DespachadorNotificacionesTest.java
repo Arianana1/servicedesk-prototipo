@@ -35,6 +35,11 @@ class DespachadorNotificacionesTest {
         public List<Notificacion> findByEstadoOrderByIdAsc(EstadoNotificacion estado) {
             return datos.stream().filter(n -> n.getEstado() == estado).toList();
         }
+
+        @Override
+        public List<Notificacion> findByIncidenciaIdOrderByIdAsc(Long incidenciaId) {
+            return datos.stream().filter(n -> incidenciaId.equals(n.getIncidenciaId())).toList();
+        }
     }
 
     private static Notificacion avisoPendiente() {

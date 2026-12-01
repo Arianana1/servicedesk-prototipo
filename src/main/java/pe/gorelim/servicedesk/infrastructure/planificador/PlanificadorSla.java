@@ -35,16 +35,25 @@ public class PlanificadorSla {
     @Scheduled(fixedDelayString = "${servicedesk.planificador.periodo-ms}",
             initialDelayString = "${servicedesk.planificador.retardo-inicial-ms}")
     public void dispararEvaluacion() {
-        String puerto = entorno.getProperty("local.server.port", entorno.getProperty("server.port", "8080"));
         try {
-            String resumen = cliente.post()
-                    .uri("http://localhost:{puerto}/internal/jobs/evaluar-sla", puerto)
-                    .header("X-Internal-Token", token)
-                    .retrieve()
-                    .body(String.class);
-            log.info("Planificador SLA ejecutado: {}", resumen);
+            evaluarAhora();
         } catch (RestClientException e) {
             log.error("El Planificador SLA no pudo invocar la evaluación: {}", e.getMessage());
         }
+    }
+
+    /**
+     * Invoca una vez la API interna IJobsSLA y devuelve el resumen JSON. La usan la ejecución
+     * programada y el botón «Ejecutar Planificador SLA» del perfil demo.
+     */
+    public String evaluarAhora() {
+        String puerto = entorno.getProperty("local.server.port", entorno.getProperty("server.port", "8080"));
+        String resumen = cliente.post()
+                .uri("http://localhost:{puerto}/internal/jobs/evaluar-sla", puerto)
+                .header("X-Internal-Token", token)
+                .retrieve()
+                .body(String.class);
+        log.info("Planificador SLA ejecutado: {}", resumen);
+        return resumen;
     }
 }
