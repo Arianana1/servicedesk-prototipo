@@ -13,8 +13,8 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
 
 /**
- * Evento del historial (solo anexión, RNF06). La restricción única (ciclo, tipo de evento)
- * impide registrar dos veces el mismo evento de un ciclo (ADR-04).
+ * Evento del historial de solo anexión (RF08, RNF06): instante, actor y transición de estado y de nivel.
+ * La restricción única (cicloId, tipoEvento) impide registrar dos veces el mismo evento de un ciclo (ADR-04).
  */
 @Entity
 @Table(name = "registro_historial",
@@ -36,6 +36,25 @@ public class RegistroHistorial {
     @Column(name = "tipo_evento", nullable = false, length = 20)
     private TipoEvento tipoEvento;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_anterior", length = 12)
+    private EstadoTicket estadoAnterior;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_nuevo", nullable = false, length = 12)
+    private EstadoTicket estadoNuevo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "nivel_origen", length = 20)
+    private NivelSoporte nivelOrigen;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "nivel_destino", nullable = false, length = 20)
+    private NivelSoporte nivelDestino;
+
+    @Column(nullable = false, length = 60)
+    private String actor;
+
     @Column(nullable = false)
     private Instant instante;
 
@@ -45,10 +64,17 @@ public class RegistroHistorial {
     protected RegistroHistorial() {
     }
 
-    public RegistroHistorial(Long incidenciaId, Long cicloId, TipoEvento tipoEvento, Instant instante, String detalle) {
+    public RegistroHistorial(Long incidenciaId, Long cicloId, TipoEvento tipoEvento, EstadoTicket estadoAnterior,
+                             EstadoTicket estadoNuevo, NivelSoporte nivelOrigen, NivelSoporte nivelDestino,
+                             String actor, Instant instante, String detalle) {
         this.incidenciaId = incidenciaId;
         this.cicloId = cicloId;
         this.tipoEvento = tipoEvento;
+        this.estadoAnterior = estadoAnterior;
+        this.estadoNuevo = estadoNuevo;
+        this.nivelOrigen = nivelOrigen;
+        this.nivelDestino = nivelDestino;
+        this.actor = actor;
         this.instante = instante;
         this.detalle = detalle;
     }
@@ -67,6 +93,26 @@ public class RegistroHistorial {
 
     public TipoEvento getTipoEvento() {
         return tipoEvento;
+    }
+
+    public EstadoTicket getEstadoAnterior() {
+        return estadoAnterior;
+    }
+
+    public EstadoTicket getEstadoNuevo() {
+        return estadoNuevo;
+    }
+
+    public NivelSoporte getNivelOrigen() {
+        return nivelOrigen;
+    }
+
+    public NivelSoporte getNivelDestino() {
+        return nivelDestino;
+    }
+
+    public String getActor() {
+        return actor;
     }
 
     public Instant getInstante() {

@@ -42,7 +42,7 @@ public class CicloSla {
     private Instant vencimiento;
 
     @Column(name = "plazo_minutos", nullable = false)
-    private int plazoMinutos;
+    private long plazoMinutos;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 12)
@@ -51,7 +51,7 @@ public class CicloSla {
     protected CicloSla() {
     }
 
-    CicloSla(Incidencia incidencia, NivelSoporte nivel, Instant inicio, Instant vencimiento, int plazoMinutos) {
+    CicloSla(Incidencia incidencia, NivelSoporte nivel, Instant inicio, Instant vencimiento, long plazoMinutos) {
         if (plazoMinutos <= 0) {
             throw new IllegalArgumentException("El plazo del ciclo debe ser positivo");
         }
@@ -88,7 +88,7 @@ public class CicloSla {
     /** FA3 de CU10: venció el ciclo del último nivel; deja de evaluarse. */
     public void marcarVencimientoFinal() {
         exigirActivo();
-        estado = EstadoCiclo.INCUMPLIDO;
+        estado = EstadoCiclo.VENCIDO_FINAL;
     }
 
     private void exigirActivo() {
@@ -117,7 +117,7 @@ public class CicloSla {
         return vencimiento;
     }
 
-    public int getPlazoMinutos() {
+    public long getPlazoMinutos() {
         return plazoMinutos;
     }
 

@@ -83,7 +83,7 @@ class MonitorSlaPortalTest extends PruebaIntegracion {
         assertThat(vista.consumo()).isEqualTo(80.0);
         assertThat(vista.eventos()).extracting(e -> e.tipoEvento().name()).containsExactly("CREACION", "ALERTA_80");
         assertThat(vista.avisos()).extracting(a -> a.destinatario())
-                .containsExactly("N1-INFRAESTRUCTURA", "N1-INFRAESTRUCTURA", "SUPERVISOR-OTI");
+                .containsExactly("N1-INFRAESTRUCTURA", "N1-INFRAESTRUCTURA", "SUPERVISOR_OTI");
     }
 
     @Test

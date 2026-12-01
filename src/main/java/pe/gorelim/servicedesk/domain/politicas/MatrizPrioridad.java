@@ -27,7 +27,7 @@ public class MatrizPrioridad implements IPriorizador {
     }
 
     @Override
-    public Prioridad priorizar(Criticidad criticidad, Urgencia urgencia) {
-        return matriz.get(criticidad).get(urgencia);
+    public Prioridad calcular(Criticidad c, Urgencia u) {
+        return matriz.get(c).get(u);
     }
 }

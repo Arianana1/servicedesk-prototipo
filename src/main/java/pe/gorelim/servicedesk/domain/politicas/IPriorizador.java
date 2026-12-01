@@ -7,5 +7,5 @@ import pe.gorelim.servicedesk.domain.modelo.Urgencia;
 /** Calcula la prioridad de una incidencia (SRP: no la decide la fábrica). */
 public interface IPriorizador {
 
-    Prioridad priorizar(Criticidad criticidad, Urgencia urgencia);
+    Prioridad calcular(Criticidad c, Urgencia u);
 }

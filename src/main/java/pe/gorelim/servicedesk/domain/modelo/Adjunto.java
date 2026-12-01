@@ -19,14 +19,14 @@ public class Adjunto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 255)
-    private String nombre;
+    @Column(name = "nombre_archivo", nullable = false, length = 255)
+    private String nombreArchivo;
 
-    @Column(name = "tipo_mime", nullable = false, length = 40)
-    private String tipoMime;
+    @Column(name = "tipo_contenido", nullable = false, length = 40)
+    private String tipoContenido;
 
-    @Column(nullable = false)
-    private long tamanio;
+    @Column(name = "tamano_bytes", nullable = false)
+    private long tamanoBytes;
 
     @Lob
     @Basic(fetch = FetchType.LAZY)
@@ -36,27 +36,27 @@ public class Adjunto {
     protected Adjunto() {
     }
 
-    public Adjunto(String nombre, String tipoMime, byte[] contenido) {
-        this.nombre = nombre;
-        this.tipoMime = tipoMime;
+    public Adjunto(String nombreArchivo, String tipoContenido, byte[] contenido) {
+        this.nombreArchivo = nombreArchivo;
+        this.tipoContenido = tipoContenido;
         this.contenido = contenido.clone();
-        this.tamanio = contenido.length;
+        this.tamanoBytes = contenido.length;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getNombre() {
-        return nombre;
+    public String getNombreArchivo() {
+        return nombreArchivo;
     }
 
-    public String getTipoMime() {
-        return tipoMime;
+    public String getTipoContenido() {
+        return tipoContenido;
     }
 
-    public long getTamanio() {
-        return tamanio;
+    public long getTamanoBytes() {
+        return tamanoBytes;
     }
 
     public byte[] getContenido() {

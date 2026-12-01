@@ -40,8 +40,8 @@ class FallosPersistenciaTest extends PruebaIntegracion {
         String descripcion = "Sin conexión a la red en el piso 3";
 
         var peticion = multipart("/incidencias");
-        peticion.param("tipoId", idTipo("Caída de red"))
-                .param("areaId", idArea("Logística"))
+        peticion.param("tipoId", String.valueOf(idTipo("Caída de red")))
+                .param("areaId", String.valueOf(idArea("Logística")))
                 .param("urgencia", "ALTA")
                 .param("descripcion", descripcion)
                 .param("codigoEquipo", "PAT-00123");

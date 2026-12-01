@@ -14,7 +14,7 @@ public class NotificadorSimulado implements INotificador {
 
     @Override
     public void enviar(Notificacion notificacion) {
-        log.info("AVISO a {} | {} | {}", notificacion.getDestinatario(), notificacion.getAsunto(),
+        log.info("[AVISO] para {} | {} | {}", notificacion.getDestinatario(), notificacion.getTipoEvento(),
                 notificacion.getMensaje());
     }
 }

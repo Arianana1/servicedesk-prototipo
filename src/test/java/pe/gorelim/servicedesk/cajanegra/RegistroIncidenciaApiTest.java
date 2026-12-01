@@ -35,7 +35,7 @@ class RegistroIncidenciaApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.venceEn").value("2026-11-23T16:00:00Z"));
 
         assertThat(eventosHistorial("INC-202611-0001")).containsExactly("CREACION");
-        assertThat(destinatariosAvisos("INC-202611-0001", "Nueva incidencia")).containsExactly("N1-INFRAESTRUCTURA");
+        assertThat(destinatariosAvisos("INC-202611-0001", "CREACION")).containsExactly("N1-INFRAESTRUCTURA");
         assertThat(jdbc.queryForObject("SELECT estado FROM notificacion", String.class)).isEqualTo("PENDIENTE");
     }
 
@@ -43,8 +43,8 @@ class RegistroIncidenciaApiTest extends PruebaIntegracion {
     @DisplayName("CN27 API: Error en sistema, urgencia Alta → 201; ALTA; N1-APLICACIONES")
     void cn27() throws Exception {
         var peticion = multipart("/api/tickets");
-        peticion.param("tipoId", idTipo("Error en sistema institucional"))
-                .param("areaId", idArea("Recursos Humanos"))
+        peticion.param("tipoId", String.valueOf(idTipo("Error en sistema institucional")))
+                .param("areaId", String.valueOf(idArea("Recursos Humanos")))
                 .param("urgencia", "ALTA")
                 .param("descripcion", "El sistema de planillas muestra un error al guardar")
                 .param("sistemaAfectado", "Sistema de Planillas");
@@ -100,7 +100,7 @@ class RegistroIncidenciaApiTest extends PruebaIntegracion {
     @DisplayName("CN33 Urgencia «URGENTE» y área ausente → 422 con ambos errores (FE1)")
     void cn33() throws Exception {
         var peticion = multipart("/api/tickets");
-        peticion.param("tipoId", idTipo("Caída de red"))
+        peticion.param("tipoId", String.valueOf(idTipo("Caída de red")))
                 .param("urgencia", "URGENTE")
                 .param("descripcion", "Sin conexión a la red en el piso 3")
                 .param("codigoEquipo", "PAT-00123");
@@ -151,7 +151,7 @@ class RegistroIncidenciaApiTest extends PruebaIntegracion {
         peticion.file(adjunto("evidencia.pdf", MediaType.APPLICATION_PDF_VALUE, Archivos.pdfReal()));
 
         enviarComoUsuarioFinal(peticion).andExpect(status().isCreated());
-        assertThat(jdbc.queryForObject("SELECT tipo_mime FROM adjunto", String.class)).isEqualTo("application/pdf");
+        assertThat(jdbc.queryForObject("SELECT tipo_contenido FROM adjunto", String.class)).isEqualTo("application/pdf");
     }
 
     @Test

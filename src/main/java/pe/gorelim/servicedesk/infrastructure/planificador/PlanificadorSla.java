@@ -53,7 +53,7 @@ public class PlanificadorSla {
                 .header("X-Internal-Token", token)
                 .retrieve()
                 .body(String.class);
-        log.info("Planificador SLA ejecutado: {}", resumen);
+        log.info("Ejecución automática del Planificador SLA → {}", resumen);
         return resumen;
     }
 }

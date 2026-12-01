@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.gorelim.servicedesk.application.ValidadorRegistroIncidencia.EntradaValida;
 import pe.gorelim.servicedesk.application.puertos.ICatalogoRepositorio;
 import pe.gorelim.servicedesk.application.puertos.IGeneradorCodigo;
 import pe.gorelim.servicedesk.application.puertos.IIncidenciaRepositorio;
@@ -26,11 +27,10 @@ import pe.gorelim.servicedesk.domain.politicas.IPriorizador;
 import pe.gorelim.servicedesk.domain.politicas.ValidadorAdjunto;
 
 import java.time.Instant;
-import java.util.Optional;
 
 /**
- * CU01 — Registrar incidencia. Coordina la validación, la creación por categoría, la priorización,
- * el cálculo del vencimiento y la persistencia atómica de incidencia, ciclo, historial y aviso.
+ * CU01 — Registrar incidencia (Figura 14). Coordina la validación, la creación por categoría, la
+ * priorización, el vencimiento y la persistencia atómica de incidencia, ciclo, historial y aviso.
  */
 @Service
 public class RegistrarIncidenciaUC {
@@ -38,7 +38,6 @@ public class RegistrarIncidenciaUC {
     private static final Logger log = LoggerFactory.getLogger(RegistrarIncidenciaUC.class);
 
     private final ValidadorRegistroIncidencia validador;
-    private final ValidadorAdjunto validadorAdjunto;
     private final ICatalogoRepositorio catalogo;
     private final RegistroCreadores creadores;
     private final IPriorizador priorizador;
@@ -49,14 +48,12 @@ public class RegistrarIncidenciaUC {
     private final INotificacionRepositorio notificaciones;
     private final IReloj reloj;
 
-    public RegistrarIncidenciaUC(ValidadorRegistroIncidencia validador, ValidadorAdjunto validadorAdjunto,
-                                 ICatalogoRepositorio catalogo, RegistroCreadores creadores,
-                                 IPriorizador priorizador, ICalendarioHabiles calendario,
+    public RegistrarIncidenciaUC(ValidadorRegistroIncidencia validador, ICatalogoRepositorio catalogo,
+                                 RegistroCreadores creadores, IPriorizador priorizador, ICalendarioHabiles calendario,
                                  IGeneradorCodigo generadorCodigo, IIncidenciaRepositorio incidencias,
                                  IRegistroHistorialRepositorio historial, INotificacionRepositorio notificaciones,
                                  IReloj reloj) {
         this.validador = validador;
-        this.validadorAdjunto = validadorAdjunto;
         this.catalogo = catalogo;
         this.creadores = creadores;
         this.priorizador = priorizador;
@@ -69,34 +66,38 @@ public class RegistrarIncidenciaUC {
     }
 
     @Transactional
-    public RegistroResultado ejecutar(ComandoRegistro comando) {
-        DatosRegistro datos = validador.validar(comando);
-        Incidencia incidencia = creadores.para(datos.tipo().getCategoria()).construir(datos);
+    public RegistroResultado ejecutar(ComandoRegistro cmd) {
+        EntradaValida entrada = validador.validar(cmd);
+        DatosRegistro datos = new DatosRegistro(entrada.urgencia(), cmd.descripcion().strip(), cmd.codigoEquipo(),
+                cmd.sistemaAfectado(), cmd.usuario());
+        Incidencia incidencia = creadores.para(entrada.tipo().getCategoria())
+                .construir(datos, entrada.tipo(), entrada.area());
 
-        Prioridad prioridad = priorizador.priorizar(datos.tipo().getCriticidad(), datos.urgencia());
-        PoliticaSla politica = catalogo.politicaPara(prioridad)
-                .orElseThrow(() -> new IllegalStateException("No hay política SLA para la prioridad " + prioridad));
+        Prioridad prioridad = priorizador.calcular(entrada.tipo().getCriticidad(), entrada.urgencia());
+        incidencia.asignarPrioridad(prioridad);
+        PoliticaSla politica = catalogo.politica(prioridad);
         Instant ahora = reloj.ahora();
         Instant inicio = calendario.siguienteInstanteHabil(ahora);
-        Instant vencimiento = calendario.sumarMinutosHabiles(inicio, politica.getPlazoMinutos());
-
-        incidencia.registrar(generadorCodigo.siguienteCodigo(ahora), prioridad, ahora);
-        Optional.ofNullable(comando.adjunto()).ifPresent(archivo -> incidencia.adjuntar(new Adjunto(
-                archivo.nombre(), validadorAdjunto.tipoMime(archivo.contenido()), archivo.contenido())));
-        CicloSla ciclo = incidencia.abrirCiclo(NivelSoporte.N1, inicio, vencimiento, politica.getPlazoMinutos());
+        Instant vencimiento = calendario.sumarMinutosHabiles(inicio, politica.plazoMinutos());
+        incidencia.registrar(generadorCodigo.siguiente(ahora), ahora);
+        if (cmd.adjunto() != null) {
+            byte[] contenido = cmd.adjunto().contenido();
+            incidencia.adjuntar(new Adjunto(cmd.adjunto().nombre(), ValidadorAdjunto.tipoReal(contenido).orElseThrow(),
+                    contenido));
+        }
+        CicloSla ciclo = incidencia.abrirCiclo(NivelSoporte.N1, inicio, vencimiento, politica.plazoMinutos());
 
         Incidencia guardada = incidencias.save(incidencia);
-        historial.save(new RegistroHistorial(guardada.getId(), ciclo.getId(), TipoEvento.CREACION, ahora,
-                "Incidencia registrada por " + guardada.getSolicitante() + " en la bandeja " + guardada.getBandeja()));
-        notificaciones.save(new Notificacion(guardada.getId(), guardada.getBandeja(),
-                "[" + guardada.getCodigo() + "] Nueva incidencia " + prioridad,
-                "Se registró la incidencia " + guardada.getCodigo() + " (" + datos.tipo().getNombre()
-                        + ") en la bandeja " + guardada.getBandeja() + ". Vence: " + FormatoFecha.lima(vencimiento) + ".",
-                ahora));
+        historial.save(new RegistroHistorial(guardada.getId(), ciclo.getId(), TipoEvento.CREACION, null,
+                guardada.getEstado(), null, NivelSoporte.N1, guardada.getRegistradoPor(), ahora,
+                "Incidencia registrada en la bandeja " + guardada.getBandeja()));
+        notificaciones.save(new Notificacion(guardada.getId(), guardada.getCodigo(), TipoEvento.CREACION,
+                guardada.getBandeja(), "Nueva incidencia " + guardada.getCodigo() + " (" + prioridad + "), vence "
+                + FormatoFecha.lima(vencimiento) + " (hora de Lima)", ahora));
 
-        log.info("Incidencia {} registrada: prioridad {}, bandeja {}, vence {}",
+        log.info("Incidencia {} registrada: prioridad {}, bandeja {}, vence {} (hora de Lima)",
                 guardada.getCodigo(), prioridad, guardada.getBandeja(), FormatoFecha.lima(vencimiento));
-        return new RegistroResultado(guardada.getCodigo(), datos.tipo().getNombre(), guardada.getCategoria(),
-                prioridad, guardada.getEstado(), guardada.getNivel(), guardada.getBandeja(), inicio, vencimiento);
+        return new RegistroResultado(guardada.getCodigo(), entrada.tipo().getNombre(), guardada.categoria(),
+                prioridad, guardada.getEstado(), guardada.getNivelActual(), guardada.getBandeja(), inicio, vencimiento);
     }
 }

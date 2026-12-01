@@ -27,27 +27,28 @@ public class CatalogoRepositorioAdapter implements ICatalogoRepositorio {
     }
 
     @Override
-    public Optional<TipoIncidencia> buscarTipo(Long id) {
+    public Optional<TipoIncidencia> tipo(Long id) {
         return tipos.findById(id);
     }
 
     @Override
-    public Optional<AreaInstitucional> buscarArea(Long id) {
+    public Optional<AreaInstitucional> area(Long id) {
         return areas.findById(id);
     }
 
     @Override
-    public Optional<PoliticaSla> politicaPara(Prioridad prioridad) {
-        return politicas.findByPrioridad(prioridad);
+    public PoliticaSla politica(Prioridad prioridad) {
+        return politicas.findByPrioridad(prioridad)
+                .orElseThrow(() -> new IllegalStateException("No hay política SLA para la prioridad " + prioridad));
     }
 
     @Override
-    public List<TipoIncidencia> listarTipos() {
+    public List<TipoIncidencia> tipos() {
         return tipos.findAll(Sort.by("id"));
     }
 
     @Override
-    public List<AreaInstitucional> listarAreas() {
+    public List<AreaInstitucional> areas() {
         return areas.findAll(Sort.by("id"));
     }
 }

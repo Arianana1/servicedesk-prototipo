@@ -73,7 +73,7 @@ class MonitorearSlaUCTest extends PruebaIntegracion {
 
         assertThat(monitorear.evaluar(cicloActivo(codigo), lima(lunes(9, 36)))).isTrue();
         assertThat(eventosHistorial(codigo)).containsExactly("CREACION", "ALERTA_80");
-        assertThat(destinatariosAvisos(codigo, "Alerta SLA")).containsExactly("N1-INFRAESTRUCTURA", "SUPERVISOR-OTI");
+        assertThat(destinatariosAvisos(codigo, "ALERTA_80")).containsExactly("N1-INFRAESTRUCTURA", "SUPERVISOR_OTI");
     }
 
     @Test
@@ -90,7 +90,7 @@ class MonitorearSlaUCTest extends PruebaIntegracion {
     @Test
     @DisplayName("CB20 Monitorear (umbral de la política): política con 70 % → sin alerta a 69,2 % (83 min); alerta a 70 % (84 min)")
     void cb20() {
-        jdbc.update("UPDATE politica_sla SET umbral_alerta = 70.0 WHERE prioridad = 'CRITICA'");
+        jdbc.update("UPDATE politica_sla SET porcentaje_alerta = 70 WHERE prioridad = 'CRITICA'");
         String codigo = registrarCritica().codigo();
         Long ciclo = cicloActivo(codigo);
 

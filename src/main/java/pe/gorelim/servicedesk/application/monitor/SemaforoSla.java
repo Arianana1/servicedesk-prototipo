@@ -19,7 +19,7 @@ public enum SemaforoSla {
         if (detieneSla) {
             return DETENIDO;
         }
-        if (ciclo.getEstado() == EstadoCiclo.INCUMPLIDO) {
+        if (ciclo.getEstado() == EstadoCiclo.VENCIDO_FINAL) {
             return INCUMPLIDO;
         }
         if (consumo >= 100.0) {

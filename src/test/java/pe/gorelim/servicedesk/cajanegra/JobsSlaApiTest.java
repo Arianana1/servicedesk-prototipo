@@ -59,8 +59,8 @@ class JobsSlaApiTest extends PruebaIntegracion {
         reloj.fijarLima(lunes(10, 0));
         ejecutarJob().andExpect(status().isOk())
                 .andExpect(jsonPath("$.escalados").value(1));
-        assertThat(incidencia(codigo)).containsEntry("NIVEL", "N2").containsEntry("ESTADO", "ESCALADA")
-                .containsEntry("BANDEJA", "N2-INFRAESTRUCTURA");
+        assertThat(incidencia(codigo)).containsEntry("NIVEL_ACTUAL", "N2").containsEntry("ESTADO", "ESCALADA")
+                .containsEntry("BANDEJA", "N2");
 
         // CN44 — Repetir la evaluación en el mismo instante: sin doble escalamiento.
         ejecutarJob().andExpect(status().isOk())
@@ -72,8 +72,8 @@ class JobsSlaApiTest extends PruebaIntegracion {
         reloj.fijarLima(lunes(12, 0));
         ejecutarJob().andExpect(status().isOk())
                 .andExpect(jsonPath("$.escalados").value(1));
-        assertThat(incidencia(codigo)).containsEntry("NIVEL", "SUPERVISOR_OTI")
-                .containsEntry("BANDEJA", "SUPERVISOR-OTI");
+        assertThat(incidencia(codigo)).containsEntry("NIVEL_ACTUAL", "SUPERVISOR_OTI")
+                .containsEntry("BANDEJA", "SUPERVISOR_OTI");
 
         // CN46 — Vence el ciclo del Supervisor (14:00): incumplimiento final; 3 ciclos; historial completo.
         reloj.fijarLima(lunes(14, 0));

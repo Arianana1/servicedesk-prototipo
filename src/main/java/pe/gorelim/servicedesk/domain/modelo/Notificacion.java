@@ -28,11 +28,15 @@ public class Notificacion {
     @Column(name = "incidencia_id", nullable = false)
     private Long incidenciaId;
 
+    @Column(name = "codigo_ticket", nullable = false, length = 16)
+    private String codigoTicket;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_evento", nullable = false, length = 20)
+    private TipoEvento tipoEvento;
+
     @Column(nullable = false, length = 60)
     private String destinatario;
-
-    @Column(nullable = false, length = 200)
-    private String asunto;
 
     @Column(nullable = false, length = 1000)
     private String mensaje;
@@ -47,38 +51,36 @@ public class Notificacion {
     @Column(name = "creada_en", nullable = false)
     private Instant creadaEn;
 
-    @Column(name = "enviada_en")
-    private Instant enviadaEn;
-
-    @Column(name = "ultimo_error", length = 500)
-    private String ultimoError;
+    @Column(name = "ultimo_intento")
+    private Instant ultimoIntento;
 
     protected Notificacion() {
     }
 
-    public Notificacion(Long incidenciaId, String destinatario, String asunto, String mensaje, Instant creadaEn) {
+    public Notificacion(Long incidenciaId, String codigoTicket, TipoEvento tipoEvento, String destinatario,
+                        String mensaje, Instant creadaEn) {
         this.incidenciaId = incidenciaId;
+        this.codigoTicket = codigoTicket;
+        this.tipoEvento = tipoEvento;
         this.destinatario = destinatario;
-        this.asunto = asunto;
         this.mensaje = mensaje;
         this.creadaEn = creadaEn;
         this.estado = EstadoNotificacion.PENDIENTE;
         this.intentos = 0;
     }
 
-    public void marcarEnviada(Instant instante) {
+    public void marcarEnviada(Instant t) {
         exigirPendiente();
         intentos++;
+        ultimoIntento = t;
         estado = EstadoNotificacion.ENVIADA;
-        enviadaEn = instante;
-        ultimoError = null;
     }
 
     /** Registra un intento fallido; al llegar a MAX_INTENTOS el aviso queda FALLIDA. */
-    public void registrarFallo(String error) {
+    public void registrarFallo(Instant t) {
         exigirPendiente();
         intentos++;
-        ultimoError = error;
+        ultimoIntento = t;
         estado = intentos >= MAX_INTENTOS ? EstadoNotificacion.FALLIDA : EstadoNotificacion.PENDIENTE;
     }
 
@@ -96,12 +98,16 @@ public class Notificacion {
         return incidenciaId;
     }
 
-    public String getDestinatario() {
-        return destinatario;
+    public String getCodigoTicket() {
+        return codigoTicket;
     }
 
-    public String getAsunto() {
-        return asunto;
+    public TipoEvento getTipoEvento() {
+        return tipoEvento;
+    }
+
+    public String getDestinatario() {
+        return destinatario;
     }
 
     public String getMensaje() {
@@ -120,11 +126,7 @@ public class Notificacion {
         return creadaEn;
     }
 
-    public Instant getEnviadaEn() {
-        return enviadaEn;
-    }
-
-    public String getUltimoError() {
-        return ultimoError;
+    public Instant getUltimoIntento() {
+        return ultimoIntento;
     }
 }

@@ -19,9 +19,9 @@ import java.time.Instant;
 import java.util.NoSuchElementException;
 
 /**
- * Regla CU09 — Monitorear y notificar alerta SLA. Se ejecuta en la misma corrida del job, para los
+ * Regla CU09 — Monitorear y notificar alerta SLA (Figura 16). Se ejecuta en la misma corrida del job, para los
  * ciclos en los que CU10 no produjo cambios. Intervalos: [0, umbral) sin alerta, [umbral, 100 %) alerta
- * única por ciclo, [100 %, ∞) sin alerta (prevalece CU10).
+ * única por ciclo, [100 %, ∞) sin alerta (prevalece CU10). El umbral es el porcentaje de la política (D05).
  */
 @Service
 public class MonitorearSlaUC {
@@ -53,19 +53,17 @@ public class MonitorearSlaUC {
         if (!ciclo.estaActivo() || incidencia.detieneSla()) {                   // M1
             return false;
         }
-        PoliticaSla politica = catalogo.politicaPara(incidencia.getPrioridad())
-                .orElseThrow(() -> new IllegalStateException("No hay política SLA para " + incidencia.getPrioridad()));
+        PoliticaSla politica = catalogo.politica(incidencia.getPrioridad());
         double consumo = ciclo.consumo(calendario, ahora);
-        if (consumo < politica.getUmbralAlerta() || consumo >= 100.0) {         // M2
+        if (consumo < politica.getPorcentajeAlerta() || consumo >= 100.0) {     // M2
             return false;
         }
         if (historial.existsByCicloIdAndTipoEvento(ciclo.getId(), TipoEvento.ALERTA_80)) {   // M3
             return false;
         }
-        publicador.publicar(new EventoAlerta80(incidencia.getId(), incidencia.getCodigo(), ciclo.getId(), ahora,
-                ciclo.getNivel(), incidencia.getBandeja(), consumo, ciclo.getVencimiento()));
-        log.info("Incidencia {}: alerta SLA al {} % del ciclo {} (vence {})", incidencia.getCodigo(),
-                Math.round(consumo * 10) / 10.0, ciclo.getNivel(), FormatoFecha.lima(ciclo.getVencimiento()));
+        publicador.publicar(new EventoAlerta80(incidencia, ciclo, ahora, consumo));
+        log.info("Incidencia {}: alerta SLA al {} % del ciclo {} (vence {} hora de Lima)", incidencia.getCodigo(),
+                Math.round(consumo), ciclo.getNivel(), FormatoFecha.lima(ciclo.getVencimiento()));
         return true;
     }
 }

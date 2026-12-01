@@ -14,7 +14,6 @@ import pe.gorelim.servicedesk.domain.derivacion.ManejadorSupervisor;
 import pe.gorelim.servicedesk.domain.eventos.PublicadorEventosSla;
 import pe.gorelim.servicedesk.domain.politicas.IPriorizador;
 import pe.gorelim.servicedesk.domain.politicas.MatrizPrioridad;
-import pe.gorelim.servicedesk.domain.politicas.ValidadorAdjunto;
 
 import java.util.List;
 
@@ -25,11 +24,6 @@ public class ConfiguracionDominio {
     @Bean
     public IPriorizador priorizador() {
         return new MatrizPrioridad();
-    }
-
-    @Bean
-    public ValidadorAdjunto validadorAdjunto() {
-        return new ValidadorAdjunto();
     }
 
     /** Factory Method: un creador por categoría, entregados ya construidos al registro. */

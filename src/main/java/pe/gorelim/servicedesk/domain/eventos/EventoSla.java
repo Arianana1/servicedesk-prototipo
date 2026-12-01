@@ -1,23 +1,20 @@
 package pe.gorelim.servicedesk.domain.eventos;
 
+import pe.gorelim.servicedesk.domain.modelo.CicloSla;
+import pe.gorelim.servicedesk.domain.modelo.Incidencia;
 import pe.gorelim.servicedesk.domain.modelo.TipoEvento;
 
 import java.time.Instant;
 
-/** Evento del control SLA (jerarquía cerrada: alerta, escalamiento y vencimiento final). */
+/** Evento del control SLA (jerarquía sellada, Figura 19). Cada evento es un record inmutable. */
 public sealed interface EventoSla permits EventoAlerta80, EventoEscalamiento, EventoVencimientoFinal {
 
-    Long incidenciaId();
+    Incidencia incidencia();
 
-    String codigo();
-
-    /** Ciclo al que pertenece el evento (clave de idempotencia junto con el tipo). */
-    Long cicloId();
+    /** Ciclo al que pertenece el evento (clave de idempotencia junto con el tipo, ADR-04). */
+    CicloSla ciclo();
 
     Instant instante();
 
-    TipoEvento tipoEvento();
-
-    /** Descripción breve para el historial. */
-    String detalle();
+    TipoEvento tipo();
 }

@@ -12,6 +12,7 @@ import pe.gorelim.servicedesk.domain.eventos.EventoEscalamiento;
 import pe.gorelim.servicedesk.domain.eventos.EventoVencimientoFinal;
 import pe.gorelim.servicedesk.domain.eventos.PublicadorEventosSla;
 import pe.gorelim.servicedesk.domain.modelo.CicloSla;
+import pe.gorelim.servicedesk.domain.modelo.EstadoTicket;
 import pe.gorelim.servicedesk.domain.modelo.Incidencia;
 import pe.gorelim.servicedesk.domain.modelo.NivelSoporte;
 import pe.gorelim.servicedesk.domain.modelo.TipoEvento;
@@ -20,7 +21,7 @@ import pe.gorelim.servicedesk.domain.politicas.ICalendarioHabiles;
 import java.time.Instant;
 import java.util.NoSuchElementException;
 
-/** CU10 — Escalar incidencia automáticamente por SLA. Cada ciclo se evalúa en su propia transacción. */
+/** CU10 — Escalar incidencia automáticamente por SLA (Figura 15). Cada ciclo se evalúa en su propia transacción. */
 @Service
 public class EscalarSlaUC {
 
@@ -63,8 +64,7 @@ public class EscalarSlaUC {
         ResultadoDerivacion derivacion = cadenaNiveles.derivar(ciclo.getNivel());
         if (derivacion.esTerminal()) {                                          // D5
             ciclo.marcarVencimientoFinal();
-            publicador.publicar(new EventoVencimientoFinal(incidencia.getId(), incidencia.getCodigo(),
-                    ciclo.getId(), ahora, incidencia.getBandeja(), ciclo.getVencimiento()));
+            publicador.publicar(new EventoVencimientoFinal(incidencia, ciclo, ahora));
             log.warn("Incidencia {}: incumplimiento final del SLA (venció el ciclo del Supervisor OTI)",
                     incidencia.getCodigo());
             return ResultadoEscalamiento.VENCIMIENTO_FINAL;
@@ -72,18 +72,18 @@ public class EscalarSlaUC {
 
         NivelSoporte origen = ciclo.getNivel();
         String bandejaOrigen = incidencia.getBandeja();
+        EstadoTicket estadoAnterior = incidencia.getEstado();
         NivelSoporte destino = derivacion.destino();
-        String bandejaDestino = destino.bandejaPara(incidencia.getCategoria());
-        Instant inicioNuevo = calendario.siguienteInstanteHabil(ciclo.getVencimiento());
-        Instant vencimientoNuevo = calendario.sumarMinutosHabiles(inicioNuevo, ciclo.getPlazoMinutos());
 
         ciclo.cerrarPorVencimiento();
-        incidencia.escalarA(destino, bandejaDestino);
-        incidencia.abrirCiclo(destino, inicioNuevo, vencimientoNuevo, ciclo.getPlazoMinutos());
-        publicador.publicar(new EventoEscalamiento(incidencia.getId(), incidencia.getCodigo(), ciclo.getId(), ahora,
-                origen, bandejaOrigen, destino, bandejaDestino, vencimientoNuevo, incidencia.getSolicitante()));
-        log.info("Incidencia {} escalada de {} a {} (bandeja {}); nuevo vencimiento {}",
-                incidencia.getCodigo(), origen, destino, bandejaDestino, FormatoFecha.lima(vencimientoNuevo));
+        incidencia.escalarA(destino, derivacion.bandejaDestino());
+        Instant inicioNuevo = calendario.siguienteInstanteHabil(ciclo.getVencimiento());
+        Instant vencimientoNuevo = calendario.sumarMinutosHabiles(inicioNuevo, ciclo.getPlazoMinutos());
+        CicloSla cicloNuevo = incidencia.abrirCiclo(destino, inicioNuevo, vencimientoNuevo, ciclo.getPlazoMinutos());
+        publicador.publicar(new EventoEscalamiento(incidencia, ciclo, ahora, cicloNuevo, origen, destino, bandejaOrigen,
+                estadoAnterior));
+        log.info("Incidencia {} escalada de {} a {}; nuevo vencimiento {} (hora de Lima)",
+                incidencia.getCodigo(), origen, destino, FormatoFecha.lima(vencimientoNuevo));
         return ResultadoEscalamiento.ESCALADO;
     }
 

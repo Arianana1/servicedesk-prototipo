@@ -65,13 +65,14 @@ class EscalarSlaUCTest extends PruebaIntegracion {
     void cb04() {
         String codigo = registrarCritica().codigo();
         Long ciclo = cicloActivo(codigo);
-        jdbc.update("INSERT INTO registro_historial (incidencia_id, ciclo_id, tipo_evento, instante, detalle) "
-                + "VALUES (?, ?, 'ESCALAMIENTO', ?, 'registrado previamente')",
+        jdbc.update("INSERT INTO registro_historial (incidencia_id, ciclo_id, tipo_evento, estado_nuevo, nivel_destino, "
+                + "actor, instante, detalle) VALUES (?, ?, 'ESCALAMIENTO', 'ESCALADA', 'N2', 'PlanificadorSla', ?, "
+                + "'registrado previamente')",
                 idIncidencia(codigo), ciclo, java.sql.Timestamp.from(lima(lunes(10, 0))));
 
         assertThat(escalar.evaluar(ciclo, lima(lunes(10, 0)))).isEqualTo(ResultadoEscalamiento.SIN_CAMBIO);
         assertThat(contarCiclos(codigo)).isEqualTo(1);
-        assertThat(incidencia(codigo)).containsEntry("NIVEL", "N1");
+        assertThat(incidencia(codigo)).containsEntry("NIVEL_ACTUAL", "N1");
     }
 
     @Test
@@ -84,10 +85,10 @@ class EscalarSlaUCTest extends PruebaIntegracion {
 
         assertThat(escalar.evaluar(cicloSupervisor, lima(lunes(14, 0))))
                 .isEqualTo(ResultadoEscalamiento.VENCIMIENTO_FINAL);
-        assertThat(estadoCiclo(cicloSupervisor)).isEqualTo("INCUMPLIDO");
+        assertThat(estadoCiclo(cicloSupervisor)).isEqualTo("VENCIDO_FINAL");
         assertThat(contarCiclos(codigo)).isEqualTo(3);
-        assertThat(incidencia(codigo)).containsEntry("NIVEL", "SUPERVISOR_OTI").containsEntry("ESTADO", "ESCALADA");
-        assertThat(destinatariosAvisos(codigo, "Incumplimiento final")).containsExactly("SUPERVISOR-OTI");
+        assertThat(incidencia(codigo)).containsEntry("NIVEL_ACTUAL", "SUPERVISOR_OTI").containsEntry("ESTADO", "ESCALADA");
+        assertThat(destinatariosAvisos(codigo, "VENCIMIENTO_FINAL")).containsExactly("SUPERVISOR_OTI");
     }
 
     @Test
@@ -104,9 +105,9 @@ class EscalarSlaUCTest extends PruebaIntegracion {
         assertThat(jdbc.queryForObject("SELECT nivel FROM ciclo_sla WHERE id = ?", String.class, cicloN2)).isEqualTo("N2");
         assertThat(jdbc.queryForObject("SELECT vencimiento FROM ciclo_sla WHERE id = ?", java.sql.Timestamp.class, cicloN2)
                 .toInstant()).isEqualTo(lima(lunes(12, 0)));
-        assertThat(incidencia(codigo)).containsEntry("ESTADO", "ESCALADA").containsEntry("BANDEJA", "N2-INFRAESTRUCTURA");
-        assertThat(destinatariosAvisos(codigo, "Escalamiento"))
-                .containsExactly("N2-INFRAESTRUCTURA", "N1-INFRAESTRUCTURA", "SUPERVISOR-OTI", "ufinal");
+        assertThat(incidencia(codigo)).containsEntry("ESTADO", "ESCALADA").containsEntry("BANDEJA", "N2");
+        assertThat(destinatariosAvisos(codigo, "ESCALAMIENTO"))
+                .containsExactly("N2", "N1-INFRAESTRUCTURA", "SUPERVISOR_OTI", "ufinal");
     }
 
     @Test
@@ -116,6 +117,6 @@ class EscalarSlaUCTest extends PruebaIntegracion {
         cambiarEstadoIncidencia(codigo, "REABIERTA");
 
         assertThat(escalar.evaluar(cicloActivo(codigo), lima(lunes(10, 0)))).isEqualTo(ResultadoEscalamiento.ESCALADO);
-        assertThat(incidencia(codigo)).containsEntry("ESTADO", "ESCALADA").containsEntry("NIVEL", "N2");
+        assertThat(incidencia(codigo)).containsEntry("ESTADO", "ESCALADA").containsEntry("NIVEL_ACTUAL", "N2");
     }
 }

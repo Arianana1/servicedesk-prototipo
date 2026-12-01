@@ -40,9 +40,9 @@ class PatronesTest {
     private final RegistroCreadores creadores = new RegistroCreadores(
             List.of(new CreadorIncidenciaInfraestructura(), new CreadorIncidenciaAplicaciones()));
 
-    private static DatosRegistro datos(TipoIncidencia tipo, String codigoEquipo, String sistemaAfectado) {
-        return new DatosRegistro(tipo, LOGISTICA, Urgencia.ALTA, "Descripción de prueba suficiente",
-                codigoEquipo, sistemaAfectado, "ufinal");
+    private static DatosRegistro datos(String codigoEquipo, String sistemaAfectado) {
+        return new DatosRegistro(Urgencia.ALTA, "Descripción de prueba suficiente", codigoEquipo, sistemaAfectado,
+                "ufinal");
     }
 
     private static ManejadorNivel cadenaCompleta() {
@@ -54,30 +54,33 @@ class PatronesTest {
     @Test
     @DisplayName("FM1 Factory Method: categoría Infraestructura → IncidenciaInfraestructura en N1-INFRAESTRUCTURA")
     void fm1() {
-        Incidencia incidencia = creadores.para(Categoria.INFRAESTRUCTURA).construir(datos(CAIDA_DE_RED, "PAT-00123", null));
+        Incidencia incidencia = creadores.para(Categoria.INFRAESTRUCTURA)
+                .construir(datos("PAT-00123", null), CAIDA_DE_RED, LOGISTICA);
 
         assertThat(incidencia).isInstanceOf(IncidenciaInfraestructura.class);
         assertThat(incidencia.getBandeja()).isEqualTo("N1-INFRAESTRUCTURA");
-        assertThat(incidencia.getDatoPropio()).isEqualTo("PAT-00123");
+        assertThat(incidencia.detalleCategoria()).isEqualTo("PAT-00123");
         assertThat(incidencia.getEstado()).isEqualTo(EstadoTicket.ABIERTA);
-        assertThat(incidencia.getNivel()).isEqualTo(NivelSoporte.N1);
+        assertThat(incidencia.getNivelActual()).isEqualTo(NivelSoporte.N1);
+        assertThat(incidencia.getRegistradoPor()).isEqualTo("ufinal");
     }
 
     @Test
     @DisplayName("FM2 Factory Method: categoría Aplicaciones → IncidenciaAplicaciones en N1-APLICACIONES")
     void fm2() {
         Incidencia incidencia = creadores.para(Categoria.APLICACIONES)
-                .construir(datos(ERROR_SISTEMA, null, "Sistema de Planillas"));
+                .construir(datos(null, "Sistema de Planillas"), ERROR_SISTEMA, LOGISTICA);
 
         assertThat(incidencia).isInstanceOf(IncidenciaAplicaciones.class);
         assertThat(incidencia.getBandeja()).isEqualTo("N1-APLICACIONES");
-        assertThat(incidencia.getDatoPropio()).isEqualTo("Sistema de Planillas");
+        assertThat(incidencia.detalleCategoria()).isEqualTo("Sistema de Planillas");
     }
 
     @Test
     @DisplayName("CB14 CreadorIncidencia: Infraestructura sin código de equipo → ValidacionException")
     void cb14() {
-        assertThatThrownBy(() -> creadores.para(Categoria.INFRAESTRUCTURA).construir(datos(CAIDA_DE_RED, "  ", null)))
+        assertThatThrownBy(() -> creadores.para(Categoria.INFRAESTRUCTURA)
+                .construir(datos("  ", null), CAIDA_DE_RED, LOGISTICA))
                 .isInstanceOf(ValidacionException.class)
                 .satisfies(e -> assertThat(((ValidacionException) e).comoMapa()).containsOnlyKeys("codigoEquipo"));
     }
@@ -85,7 +88,8 @@ class PatronesTest {
     @Test
     @DisplayName("CB15 CreadorIncidencia: tipo de otra categoría → IllegalArgumentException")
     void cb15() {
-        assertThatThrownBy(() -> new CreadorIncidenciaInfraestructura().construir(datos(ERROR_SISTEMA, "PAT-1", "SIGA")))
+        assertThatThrownBy(() -> new CreadorIncidenciaInfraestructura()
+                .construir(datos("PAT-1", "SIGA"), ERROR_SISTEMA, LOGISTICA))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -99,11 +103,12 @@ class PatronesTest {
         ResultadoDerivacion desdeSupervisor = cadena.derivar(NivelSoporte.SUPERVISOR_OTI);
 
         assertThat(desdeN1.esTerminal()).isFalse();
-        assertThat(desdeN1.destino()).isEqualTo(NivelSoporte.N2);
+        assertThat(desdeN1.nivelDestino()).contains(NivelSoporte.N2);
+        assertThat(desdeN1.bandejaDestino()).isEqualTo("N2");
         assertThat(desdeN2.esTerminal()).isFalse();
-        assertThat(desdeN2.destino()).isEqualTo(NivelSoporte.SUPERVISOR_OTI);
+        assertThat(desdeN2.nivelDestino()).contains(NivelSoporte.SUPERVISOR_OTI);
         assertThat(desdeSupervisor.esTerminal()).isTrue();
-        assertThat(desdeSupervisor.destino()).isNull();
+        assertThat(desdeSupervisor.nivelDestino()).isEmpty();
     }
 
     @Test

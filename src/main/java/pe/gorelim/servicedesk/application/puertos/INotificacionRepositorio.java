@@ -8,10 +8,9 @@ import java.util.List;
 /** Puerto de los avisos pendientes (ADR-02). */
 public interface INotificacionRepositorio {
 
-    Notificacion save(Notificacion notificacion);
+    Notificacion save(Notificacion n);
 
     List<Notificacion> findByEstadoOrderByIdAsc(EstadoNotificacion estado);
 
-    /** Avisos de una incidencia en orden de creación (lectura para el Monitor SLA). */
     List<Notificacion> findByIncidenciaIdOrderByIdAsc(Long incidenciaId);
 }

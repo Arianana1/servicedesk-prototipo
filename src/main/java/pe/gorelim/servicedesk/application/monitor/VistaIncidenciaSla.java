@@ -26,7 +26,7 @@ public record VistaIncidenciaSla(
         int totalCiclos,
         String inicioCicloLima,
         String venceLima,
-        int plazoMinutos,
+        long plazoMinutos,
         long minutosConsumidos,
         double consumo,
         double umbral,

@@ -18,7 +18,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import pe.gorelim.servicedesk.domain.creacion.DatosRegistro;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -29,8 +28,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Raíz del agregado y producto abstracto del Factory Method. Las operaciones con intención
- * (abrirCiclo, escalarA) reemplazan un cambio de estado genérico y validan las transiciones.
+ * Raíz del agregado y producto abstracto del Factory Method (Figuras 11 y 18). Las operaciones con
+ * intención (abrirCiclo, escalarA) reemplazan un cambio de estado genérico y validan las transiciones.
  */
 @Entity
 @Table(name = "incidencia")
@@ -61,29 +60,29 @@ public abstract class Incidencia {
     @Column(nullable = false, length = 10)
     private Urgencia urgencia;
 
+    @Column(nullable = false, length = 1000)
+    private String descripcion;
+
     @Enumerated(EnumType.STRING)
     @Column(length = 10)
     private Prioridad prioridad;
-
-    @Column(nullable = false, length = 1000)
-    private String descripcion;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 12)
     private EstadoTicket estado;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private NivelSoporte nivel;
+    @Column(name = "nivel_actual", nullable = false, length = 20)
+    private NivelSoporte nivelActual;
 
     @Column(length = 40)
     private String bandeja;
 
-    @Column(nullable = false, length = 60)
-    private String solicitante;
+    @Column(name = "registrado_por", nullable = false, length = 60)
+    private String registradoPor;
 
-    @Column(name = "registrada_en")
-    private Instant registradaEn;
+    @Column(name = "fecha_registro")
+    private Instant fechaRegistro;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "adjunto_id")
@@ -93,74 +92,78 @@ public abstract class Incidencia {
     @OrderBy("id ASC")
     private List<CicloSla> ciclos = new ArrayList<>();
 
+    /** Lo usan JPA y los productos concretos; los datos comunes se fijan con {@link #inicializar}. */
     protected Incidencia() {
     }
 
-    protected Incidencia(DatosRegistro datos) {
-        this.tipo = datos.tipo();
-        this.area = datos.area();
-        this.urgencia = datos.urgencia();
-        this.descripcion = datos.descripcion();
-        this.solicitante = datos.solicitante();
-        this.estado = EstadoTicket.ABIERTA;
-        this.nivel = NivelSoporte.N1;
-    }
-
-    /** Categoría del producto concreto. */
-    public abstract Categoria getCategoria();
-
-    /** Dato propio de la categoría (código de equipo o sistema afectado). */
-    public abstract String getDatoPropio();
-
-    /** Lo invoca el creador con la bandeja N1 de su categoría (solo una vez). */
-    public void asignarBandejaInicial(String bandejaInicial) {
-        if (this.bandeja != null) {
-            throw new IllegalStateException("La bandeja inicial ya fue asignada");
+    /** Lo invoca el creador (Factory Method) con la bandeja N1 de su categoría. Deja la incidencia Abierta en N1. */
+    public void inicializar(TipoIncidencia tipo, AreaInstitucional area, Urgencia urgencia, String descripcion,
+                            String bandeja, String usuario) {
+        if (this.estado != null) {
+            throw new IllegalStateException("La incidencia ya fue inicializada");
         }
-        this.bandeja = bandejaInicial;
+        this.tipo = tipo;
+        this.area = area;
+        this.urgencia = urgencia;
+        this.descripcion = descripcion;
+        this.bandeja = bandeja;
+        this.registradoPor = usuario;
+        this.estado = EstadoTicket.ABIERTA;
+        this.nivelActual = NivelSoporte.N1;
     }
 
-    /** Completa el registro con el código generado, la prioridad calculada y el instante de registro. */
-    public void registrar(String codigo, Prioridad prioridad, Instant registradaEn) {
+    /** Prioridad calculada por IPriorizador (Tabla 3). */
+    public void asignarPrioridad(Prioridad prioridad) {
+        this.prioridad = prioridad;
+    }
+
+    /** Completa el registro con el código generado y el instante de registro. */
+    public void registrar(String codigo, Instant fecha) {
         if (this.codigo != null) {
             throw new IllegalStateException("La incidencia ya fue registrada con el código " + this.codigo);
         }
         this.codigo = codigo;
-        this.prioridad = prioridad;
-        this.registradaEn = registradaEn;
+        this.fechaRegistro = fecha;
+    }
+
+    /** Abre un ciclo SLA del nivel dado; no puede coexistir con otro ciclo activo. */
+    public CicloSla abrirCiclo(NivelSoporte nivel, Instant inicio, Instant vencimiento, long plazoMin) {
+        if (cicloActivo().isPresent()) {
+            throw new IllegalStateException("La incidencia " + codigo + " ya tiene un ciclo activo");
+        }
+        CicloSla ciclo = new CicloSla(this, nivel, inicio, vencimiento, plazoMin);
+        ciclos.add(ciclo);
+        return ciclo;
+    }
+
+    public Optional<CicloSla> cicloActivo() {
+        return ciclos.stream().filter(CicloSla::estaActivo).findFirst();
     }
 
     public void adjuntar(Adjunto adjunto) {
         this.adjunto = adjunto;
     }
 
-    /** Abre un ciclo SLA del nivel dado; no puede coexistir con otro ciclo activo. */
-    public CicloSla abrirCiclo(NivelSoporte nivelCiclo, Instant inicio, Instant vencimiento, int plazoMinutos) {
-        if (cicloActivo().isPresent()) {
-            throw new IllegalStateException("La incidencia " + codigo + " ya tiene un ciclo activo");
-        }
-        CicloSla ciclo = new CicloSla(this, nivelCiclo, inicio, vencimiento, plazoMinutos);
-        ciclos.add(ciclo);
-        return ciclo;
-    }
-
     /** Transición por vencimiento (CU10): cambia nivel, bandeja y estado a Escalada. */
-    public void escalarA(NivelSoporte destino, String bandejaDestino) {
+    public void escalarA(NivelSoporte destino, String bandeja) {
         if (!ESCALABLES.contains(estado)) {
             throw new IllegalStateException("No se puede escalar una incidencia en estado " + estado);
         }
-        this.nivel = destino;
-        this.bandeja = bandejaDestino;
+        this.nivelActual = destino;
+        this.bandeja = bandeja;
         this.estado = EstadoTicket.ESCALADA;
     }
 
+    /** Solo los estados Resuelta y Cerrada detienen el cómputo del SLA. */
     public boolean detieneSla() {
         return estado.detieneSla();
     }
 
-    public Optional<CicloSla> cicloActivo() {
-        return ciclos.stream().filter(CicloSla::estaActivo).findFirst();
-    }
+    /** Categoría del producto concreto. */
+    public abstract Categoria categoria();
+
+    /** Dato propio de la categoría (código de equipo o sistema afectado). */
+    public abstract String detalleCategoria();
 
     public Long getId() {
         return id;
@@ -182,32 +185,32 @@ public abstract class Incidencia {
         return urgencia;
     }
 
-    public Prioridad getPrioridad() {
-        return prioridad;
-    }
-
     public String getDescripcion() {
         return descripcion;
+    }
+
+    public Prioridad getPrioridad() {
+        return prioridad;
     }
 
     public EstadoTicket getEstado() {
         return estado;
     }
 
-    public NivelSoporte getNivel() {
-        return nivel;
+    public NivelSoporte getNivelActual() {
+        return nivelActual;
     }
 
     public String getBandeja() {
         return bandeja;
     }
 
-    public String getSolicitante() {
-        return solicitante;
+    public String getRegistradoPor() {
+        return registradoPor;
     }
 
-    public Instant getRegistradaEn() {
-        return registradaEn;
+    public Instant getFechaRegistro() {
+        return fechaRegistro;
     }
 
     public Optional<Adjunto> getAdjunto() {

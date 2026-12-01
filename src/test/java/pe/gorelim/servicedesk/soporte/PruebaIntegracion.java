@@ -62,17 +62,17 @@ public abstract class PruebaIntegracion {
         jdbc.update("DELETE FROM incidencia");
         jdbc.update("DELETE FROM adjunto");
         jdbc.update("DELETE FROM contador_ticket");
-        jdbc.update("UPDATE politica_sla SET umbral_alerta = 80.0");
+        jdbc.update("UPDATE politica_sla SET porcentaje_alerta = 80");
     }
 
     // ---- Catálogo semilla ----
 
-    protected String idTipo(String nombre) {
-        return String.valueOf(jdbc.queryForObject("SELECT id FROM tipo_incidencia WHERE nombre = ?", Long.class, nombre));
+    protected Long idTipo(String nombre) {
+        return jdbc.queryForObject("SELECT id FROM tipo_incidencia WHERE nombre = ?", Long.class, nombre);
     }
 
-    protected String idArea(String nombre) {
-        return String.valueOf(jdbc.queryForObject("SELECT id FROM area_institucional WHERE nombre = ?", Long.class, nombre));
+    protected Long idArea(String nombre) {
+        return jdbc.queryForObject("SELECT id FROM area_institucional WHERE nombre = ?", Long.class, nombre);
     }
 
     // ---- API ----
@@ -88,8 +88,8 @@ public abstract class PruebaIntegracion {
      */
     protected MockMultipartHttpServletRequestBuilder ticketCaidaDeRedCon(Map<String, String> reemplazos) {
         Map<String, String> campos = new LinkedHashMap<>();
-        campos.put("tipoId", idTipo("Caída de red"));
-        campos.put("areaId", idArea("Logística"));
+        campos.put("tipoId", String.valueOf(idTipo("Caída de red")));
+        campos.put("areaId", String.valueOf(idArea("Logística")));
         campos.put("urgencia", "ALTA");
         campos.put("descripcion", "Sin conexión a la red en el piso 3");
         campos.put("codigoEquipo", "PAT-00123");
@@ -155,9 +155,9 @@ public abstract class PruebaIntegracion {
                 String.class, idIncidencia(codigo));
     }
 
-    protected List<String> destinatariosAvisos(String codigo, String textoAsunto) {
-        return jdbc.queryForList("SELECT destinatario FROM notificacion WHERE incidencia_id = ? AND asunto LIKE ? "
-                + "ORDER BY id", String.class, idIncidencia(codigo), "%" + textoAsunto + "%");
+    protected List<String> destinatariosAvisos(String codigo, String tipoEvento) {
+        return jdbc.queryForList("SELECT destinatario FROM notificacion WHERE incidencia_id = ? AND tipo_evento = ? "
+                + "ORDER BY id", String.class, idIncidencia(codigo), tipoEvento);
     }
 
     protected void cambiarEstadoIncidencia(String codigo, String estado) {

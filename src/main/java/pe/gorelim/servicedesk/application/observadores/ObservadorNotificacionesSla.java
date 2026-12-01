@@ -8,21 +8,20 @@ import pe.gorelim.servicedesk.domain.eventos.EventoEscalamiento;
 import pe.gorelim.servicedesk.domain.eventos.EventoSla;
 import pe.gorelim.servicedesk.domain.eventos.EventoVencimientoFinal;
 import pe.gorelim.servicedesk.domain.eventos.IObservadorSla;
-import pe.gorelim.servicedesk.domain.modelo.NivelSoporte;
+import pe.gorelim.servicedesk.domain.modelo.Incidencia;
 import pe.gorelim.servicedesk.domain.modelo.Notificacion;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
- * Registra los avisos pendientes de cada evento SLA en la misma transacción (ADR-02):
- * alerta → bandeja responsable y Supervisor OTI; escalamiento → grupo destino, grupo de origen,
- * Supervisor OTI y usuario; vencimiento final → Supervisor OTI.
+ * Registra avisos PENDIENTES según el evento (ADR-02): alerta → bandeja vigente y Supervisor OTI;
+ * escalamiento → bandeja vigente, bandeja de origen, Supervisor OTI y usuario que registró;
+ * vencimiento final → Supervisor OTI. DespachadorNotificaciones los envía después del commit.
  */
 @Component
 public class ObservadorNotificacionesSla implements IObservadorSla {
 
-    private static final String SUPERVISOR = NivelSoporte.BANDEJA_SUPERVISOR;
+    public static final String SUPERVISOR = "SUPERVISOR_OTI";
 
     private final INotificacionRepositorio notificaciones;
 
@@ -31,28 +30,28 @@ public class ObservadorNotificacionesSla implements IObservadorSla {
     }
 
     @Override
-    public void notificar(EventoSla evento) {
+    public void actualizar(EventoSla evento) {
+        Incidencia incidencia = evento.incidencia();
+        String codigo = incidencia.getCodigo();
         switch (evento) {
-            case EventoAlerta80 alerta -> avisar(alerta, List.of(alerta.bandeja(), SUPERVISOR),
-                    "[" + alerta.codigo() + "] Alerta SLA",
-                    String.format(Locale.ROOT, "La incidencia %s consumió el %.1f %% del plazo del ciclo %s. Vence: %s.",
-                            alerta.codigo(), alerta.consumo(), alerta.nivel(), FormatoFecha.lima(alerta.venceEn())));
-            case EventoEscalamiento escalamiento -> avisar(escalamiento,
-                    List.of(escalamiento.bandejaDestino(), escalamiento.bandejaOrigen(), SUPERVISOR,
-                            escalamiento.solicitante()),
-                    "[" + escalamiento.codigo() + "] Escalamiento a " + escalamiento.nivelDestino(),
-                    "La incidencia " + escalamiento.codigo() + " se escaló automáticamente de "
-                            + escalamiento.bandejaOrigen() + " a " + escalamiento.bandejaDestino()
-                            + ". Nuevo vencimiento: " + FormatoFecha.lima(escalamiento.venceNuevoCiclo()) + ".");
-            case EventoVencimientoFinal vencimiento -> avisar(vencimiento, List.of(SUPERVISOR),
-                    "[" + vencimiento.codigo() + "] Incumplimiento final del SLA",
-                    "Venció el ciclo del Supervisor OTI de la incidencia " + vencimiento.codigo()
-                            + " (vencimiento: " + FormatoFecha.lima(vencimiento.vencimiento()) + ").");
+            case EventoAlerta80 alerta -> avisar(evento, List.of(incidencia.getBandeja(), SUPERVISOR),
+                    "Alerta SLA: " + codigo + " consumió " + Math.round(alerta.consumo()) + " % del ciclo "
+                            + alerta.ciclo().getNivel() + "; vence " + FormatoFecha.lima(alerta.ciclo().getVencimiento())
+                            + " (hora de Lima)");
+            case EventoEscalamiento escalamiento -> avisar(evento,
+                    List.of(incidencia.getBandeja(), escalamiento.bandejaOrigen(), SUPERVISOR, incidencia.getRegistradoPor()),
+                    codigo + " escaló de " + escalamiento.origen() + " a " + escalamiento.destino()
+                            + " por vencimiento del SLA; nuevo plazo hasta "
+                            + FormatoFecha.lima(escalamiento.cicloNuevo().getVencimiento()) + " (hora de Lima)");
+            case EventoVencimientoFinal vencimiento -> avisar(evento, List.of(SUPERVISOR),
+                    codigo + " incumplió el SLA en el último nivel; el ciclo del Supervisor OTI venció "
+                            + FormatoFecha.lima(vencimiento.ciclo().getVencimiento()) + " (hora de Lima)");
         }
     }
 
-    private void avisar(EventoSla evento, List<String> destinatarios, String asunto, String mensaje) {
-        destinatarios.stream().distinct().forEach(destinatario -> notificaciones.save(
-                new Notificacion(evento.incidenciaId(), destinatario, asunto, mensaje, evento.instante())));
+    private void avisar(EventoSla evento, List<String> destinatarios, String mensaje) {
+        Incidencia incidencia = evento.incidencia();
+        destinatarios.stream().distinct().forEach(destinatario -> notificaciones.save(new Notificacion(
+                incidencia.getId(), incidencia.getCodigo(), evento.tipo(), destinatario, mensaje, evento.instante())));
     }
 }

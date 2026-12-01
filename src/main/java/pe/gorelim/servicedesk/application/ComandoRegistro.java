@@ -1,16 +1,16 @@
 package pe.gorelim.servicedesk.application;
 
 /**
- * Entrada de CU01 tal como llega del portal o de la API. Los campos se reciben como texto para que
- * {@link ValidadorRegistroIncidencia} informe todos los errores a la vez (FE1, defecto D03).
+ * Entrada de CU01 tal como llega del portal o de la API. La urgencia se recibe como texto para que
+ * {@link ValidadorRegistroIncidencia} la valide junto con los demás campos (FE1, defecto D03).
  */
 public record ComandoRegistro(
-        String tipoId,
-        String areaId,
+        Long tipoId,
+        Long areaId,
         String urgencia,
         String descripcion,
         String codigoEquipo,
         String sistemaAfectado,
         ArchivoAdjunto adjunto,
-        String solicitante) {
+        String usuario) {
 }

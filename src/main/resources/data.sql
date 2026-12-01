@@ -13,11 +13,11 @@ INSERT INTO area_institucional (nombre) VALUES ('Logística');
 INSERT INTO area_institucional (nombre) VALUES ('Planeamiento y Presupuesto');
 INSERT INTO area_institucional (nombre) VALUES ('Tecnologías de la Información');
 
--- Políticas SLA (Tabla 4): plazo por ciclo en minutos hábiles y umbral de alerta (%).
-INSERT INTO politica_sla (prioridad, plazo_minutos, umbral_alerta) VALUES ('CRITICA', 120, 80.0);
-INSERT INTO politica_sla (prioridad, plazo_minutos, umbral_alerta) VALUES ('ALTA', 240, 80.0);
-INSERT INTO politica_sla (prioridad, plazo_minutos, umbral_alerta) VALUES ('MEDIA', 480, 80.0);
-INSERT INTO politica_sla (prioridad, plazo_minutos, umbral_alerta) VALUES ('BAJA', 1440, 80.0);
+-- Políticas SLA (Tabla 4): plazo por ciclo en horas hábiles y porcentaje de alerta.
+INSERT INTO politica_sla (prioridad, plazo_horas_habiles, porcentaje_alerta) VALUES ('CRITICA', 2, 80);
+INSERT INTO politica_sla (prioridad, plazo_horas_habiles, porcentaje_alerta) VALUES ('ALTA', 4, 80);
+INSERT INTO politica_sla (prioridad, plazo_horas_habiles, porcentaje_alerta) VALUES ('MEDIA', 8, 80);
+INSERT INTO politica_sla (prioridad, plazo_horas_habiles, porcentaje_alerta) VALUES ('BAJA', 24, 80);
 
 -- Selección referencial de feriados nacionales del Perú 2026.
 INSERT INTO feriado (fecha, descripcion) VALUES ('2026-01-01', 'Año Nuevo');

@@ -36,7 +36,7 @@ public class DespachadorNotificaciones {
                 notificador.enviar(notificacion);
                 notificacion.marcarEnviada(reloj.ahora());
             } catch (RuntimeException e) {
-                notificacion.registrarFallo(e.getMessage());
+                notificacion.registrarFallo(reloj.ahora());
                 log.warn("Fallo del canal de avisos ({}/{}) para {}: {}", notificacion.getIntentos(),
                         Notificacion.MAX_INTENTOS, notificacion.getDestinatario(), e.getMessage());
             }

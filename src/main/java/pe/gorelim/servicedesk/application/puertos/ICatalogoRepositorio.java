@@ -11,13 +11,14 @@ import java.util.Optional;
 /** Puerto de lectura del catálogo: tipos, áreas y políticas SLA. */
 public interface ICatalogoRepositorio {
 
-    Optional<TipoIncidencia> buscarTipo(Long id);
+    Optional<TipoIncidencia> tipo(Long id);
 
-    Optional<AreaInstitucional> buscarArea(Long id);
+    Optional<AreaInstitucional> area(Long id);
 
-    Optional<PoliticaSla> politicaPara(Prioridad prioridad);
+    /** Política SLA de la prioridad (las cuatro políticas forman parte de los datos semilla). */
+    PoliticaSla politica(Prioridad prioridad);
 
-    List<TipoIncidencia> listarTipos();
+    List<TipoIncidencia> tipos();
 
-    List<AreaInstitucional> listarAreas();
+    List<AreaInstitucional> areas();
 }

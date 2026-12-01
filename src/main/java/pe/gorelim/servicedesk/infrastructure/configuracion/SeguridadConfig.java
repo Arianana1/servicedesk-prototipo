@@ -1,12 +1,9 @@
-package pe.gorelim.servicedesk.infrastructure.seguridad;
+package pe.gorelim.servicedesk.infrastructure.configuracion;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -17,42 +14,37 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.Authentication;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.List;
 
 /**
- * Seguridad (RNF05): la API interna exige el token técnico, la API de tickets usa HTTP Basic y el
- * portal usa inicio de sesión con formulario. Solo USUARIO_FINAL puede registrar incidencias.
+ * Seguridad (RNF05): filtra la API de tickets (HTTP Basic) y el portal (inicio de sesión con formulario)
+ * y responde 401/403. Solo USUARIO_FINAL puede registrar incidencias.
  */
 @Configuration
 @EnableWebSecurity
 public class SeguridadConfig {
 
-    public static final String CABECERA_TOKEN = "X-Internal-Token";
     public static final String ROL_USUARIO_FINAL = "USUARIO_FINAL";
     /** Usuarios de prueba (uno por rol) que admite el cambio rápido de usuario del portal. */
     public static final List<String> USUARIOS_PRUEBA = List.of("ufinal", "tecn1", "tecn2", "sup");
 
-    /** API interna IJobsSLA: sin sesión ni usuario; solo el token técnico (401 si falta o es incorrecto). */
+    /**
+     * API interna IJobsSLA: sin sesión ni usuario. El token técnico (cabecera X-Internal-Token) lo verifica
+     * JobsSlaRestController, que responde 401 si falta o es incorrecto (Figura 15).
+     */
     @Bean
     @Order(1)
-    public SecurityFilterChain cadenaJobsInternos(HttpSecurity http,
-                                                  @Value("${servicedesk.jobs.token}") String token) throws Exception {
+    public SecurityFilterChain cadenaJobsInternos(HttpSecurity http) throws Exception {
         http.securityMatcher("/internal/**")
-                .authorizeHttpRequests(autorizacion -> autorizacion.anyRequest().access((autenticacion, contexto) ->
-                        new AuthorizationDecision(tokenValido(token, contexto.getRequest().getHeader(CABECERA_TOKEN)))))
+                .authorizeHttpRequests(autorizacion -> autorizacion.anyRequest().permitAll())
                 .csrf(csrf -> csrf.disable())
-                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(errores -> errores
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         return http.build();
     }
 
@@ -123,8 +115,4 @@ public class SeguridadConfig {
         respuesta.sendRedirect(peticion.getContextPath() + destino);
     }
 
-    private static boolean tokenValido(String esperado, String recibido) {
-        return recibido != null && MessageDigest.isEqual(
-                esperado.getBytes(StandardCharsets.UTF_8), recibido.getBytes(StandardCharsets.UTF_8));
-    }
 }

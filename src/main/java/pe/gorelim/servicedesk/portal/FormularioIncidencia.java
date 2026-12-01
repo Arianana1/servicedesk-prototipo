@@ -1,31 +1,28 @@
 package pe.gorelim.servicedesk.portal;
 
-import org.springframework.web.multipart.MultipartFile;
-
-/** Objeto de formulario del portal (respaldo de registrar.html). Los valores se conservan ante errores. */
+/** Objeto de formulario del portal (modelo de registrar.html). Los valores se conservan ante errores. */
 public class FormularioIncidencia {
 
-    private String tipoId;
-    private String areaId;
+    private Long tipoId;
+    private Long areaId;
     private String urgencia;
     private String descripcion;
     private String codigoEquipo;
     private String sistemaAfectado;
-    private MultipartFile adjunto;
 
-    public String getTipoId() {
+    public Long getTipoId() {
         return tipoId;
     }
 
-    public void setTipoId(String tipoId) {
+    public void setTipoId(Long tipoId) {
         this.tipoId = tipoId;
     }
 
-    public String getAreaId() {
+    public Long getAreaId() {
         return areaId;
     }
 
-    public void setAreaId(String areaId) {
+    public void setAreaId(Long areaId) {
         this.areaId = areaId;
     }
 
@@ -59,13 +56,5 @@ public class FormularioIncidencia {
 
     public void setSistemaAfectado(String sistemaAfectado) {
         this.sistemaAfectado = sistemaAfectado;
-    }
-
-    public MultipartFile getAdjunto() {
-        return adjunto;
-    }
-
-    public void setAdjunto(MultipartFile adjunto) {
-        this.adjunto = adjunto;
     }
 }

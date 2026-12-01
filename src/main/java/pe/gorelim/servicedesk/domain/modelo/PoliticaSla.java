@@ -9,7 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Política SLA por prioridad (Tabla 4): plazo por ciclo en minutos hábiles y umbral de alerta (D05). */
+/** Política SLA por prioridad (Tabla 4): plazo por ciclo en horas hábiles y porcentaje de alerta (D05). */
 @Entity
 @Table(name = "politica_sla")
 public class PoliticaSla {
@@ -22,19 +22,24 @@ public class PoliticaSla {
     @Column(nullable = false, unique = true, length = 10)
     private Prioridad prioridad;
 
-    @Column(name = "plazo_minutos", nullable = false)
-    private int plazoMinutos;
+    @Column(name = "plazo_horas_habiles", nullable = false)
+    private int plazoHorasHabiles;
 
-    @Column(name = "umbral_alerta", nullable = false)
-    private double umbralAlerta;
+    @Column(name = "porcentaje_alerta", nullable = false)
+    private int porcentajeAlerta;
 
     protected PoliticaSla() {
     }
 
-    public PoliticaSla(Prioridad prioridad, int plazoMinutos, double umbralAlerta) {
+    public PoliticaSla(Prioridad prioridad, int plazoHorasHabiles, int porcentajeAlerta) {
         this.prioridad = prioridad;
-        this.plazoMinutos = plazoMinutos;
-        this.umbralAlerta = umbralAlerta;
+        this.plazoHorasHabiles = plazoHorasHabiles;
+        this.porcentajeAlerta = porcentajeAlerta;
+    }
+
+    /** Plazo del ciclo en minutos hábiles (granularidad del calendario). */
+    public long plazoMinutos() {
+        return plazoHorasHabiles * 60L;
     }
 
     public Long getId() {
@@ -45,12 +50,12 @@ public class PoliticaSla {
         return prioridad;
     }
 
-    public int getPlazoMinutos() {
-        return plazoMinutos;
+    public int getPlazoHorasHabiles() {
+        return plazoHorasHabiles;
     }
 
     /** Porcentaje de consumo a partir del cual se emite la alerta (80 % en el escenario). */
-    public double getUmbralAlerta() {
-        return umbralAlerta;
+    public int getPorcentajeAlerta() {
+        return porcentajeAlerta;
     }
 }

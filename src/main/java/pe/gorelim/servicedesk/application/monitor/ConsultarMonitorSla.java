@@ -11,7 +11,6 @@ import pe.gorelim.servicedesk.application.puertos.IReloj;
 import pe.gorelim.servicedesk.domain.modelo.CicloSla;
 import pe.gorelim.servicedesk.domain.modelo.Incidencia;
 import pe.gorelim.servicedesk.domain.modelo.NivelSoporte;
-import pe.gorelim.servicedesk.domain.modelo.PoliticaSla;
 import pe.gorelim.servicedesk.domain.politicas.ICalendarioHabiles;
 
 import java.time.Instant;
@@ -27,8 +26,6 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ConsultarMonitorSla {
-
-    private static final double UMBRAL_POR_DEFECTO = 80.0;
 
     private final IIncidenciaRepositorio incidencias;
     private final IRegistroHistorialRepositorio historial;
@@ -53,7 +50,7 @@ public class ConsultarMonitorSla {
     public List<VistaIncidenciaSla> listar(NivelSoporte nivel) {
         Instant ahora = reloj.ahora();
         return incidencias.findAllByOrderByIdDesc().stream()
-                .filter(incidencia -> nivel == null || nivel == incidencia.getNivel())
+                .filter(incidencia -> nivel == null || nivel == incidencia.getNivelActual())
                 .map(incidencia -> vista(incidencia, ahora))
                 .toList();
     }
@@ -61,29 +58,28 @@ public class ConsultarMonitorSla {
     private VistaIncidenciaSla vista(Incidencia incidencia, Instant ahora) {
         List<CicloSla> ciclos = incidencia.getCiclos();
         CicloSla ciclo = incidencia.cicloActivo().orElse(ciclos.get(ciclos.size() - 1));
-        double umbral = catalogo.politicaPara(incidencia.getPrioridad())
-                .map(PoliticaSla::getUmbralAlerta).orElse(UMBRAL_POR_DEFECTO);
+        double umbral = catalogo.politica(incidencia.getPrioridad()).getPorcentajeAlerta();
         long consumidos = calendario.minutosHabilesEntre(ciclo.getInicio(), ahora);
         double consumo = consumidos * 100.0 / ciclo.getPlazoMinutos();
         Map<Long, NivelSoporte> nivelPorCiclo = ciclos.stream()
                 .collect(Collectors.toMap(CicloSla::getId, CicloSla::getNivel));
 
         List<VistaEventoSla> eventos = historial.findByIncidenciaIdOrderByIdAsc(incidencia.getId()).stream()
-                .map(registro -> new VistaEventoSla(registro.getTipoEvento(), FormatoFecha.limaCorto(registro.getInstante()),
-                        registro.getDetalle(), nivelPorCiclo.get(registro.getCicloId())))
+                .map(registro -> new VistaEventoSla(registro.getTipoEvento(), FormatoFecha.lima(registro.getInstante()),
+                        registro.getDetalle(), nivelPorCiclo.get(registro.getCicloId()), registro.getActor()))
                 .toList();
         List<VistaAviso> avisos = notificaciones.findByIncidenciaIdOrderByIdAsc(incidencia.getId()).stream()
-                .map(aviso -> new VistaAviso(aviso.getDestinatario(), aviso.getAsunto(), aviso.getMensaje(),
-                        aviso.getEstado(), aviso.getIntentos(), FormatoFecha.limaCorto(aviso.getCreadaEn()),
-                        FormatoFecha.limaCorto(aviso.getEnviadaEn())))
+                .map(aviso -> new VistaAviso(aviso.getDestinatario(), aviso.getTipoEvento(), aviso.getMensaje(),
+                        aviso.getEstado(), aviso.getIntentos(), FormatoFecha.lima(aviso.getCreadaEn()),
+                        FormatoFecha.lima(aviso.getUltimoIntento())))
                 .toList();
 
-        return new VistaIncidenciaSla(incidencia.getCodigo(), incidencia.getTipo().getNombre(), incidencia.getCategoria(),
-                incidencia.getDatoPropio(), incidencia.getArea().getNombre(), incidencia.getDescripcion(),
-                incidencia.getSolicitante(), incidencia.getPrioridad(), incidencia.getEstado(), incidencia.getNivel(),
-                incidencia.getBandeja(), FormatoFecha.limaCorto(incidencia.getRegistradaEn()), ciclo.getNivel(),
-                ciclos.indexOf(ciclo) + 1, ciclos.size(), FormatoFecha.limaCorto(ciclo.getInicio()),
-                FormatoFecha.limaCorto(ciclo.getVencimiento()), ciclo.getPlazoMinutos(), consumidos, consumo, umbral,
+        return new VistaIncidenciaSla(incidencia.getCodigo(), incidencia.getTipo().getNombre(), incidencia.categoria(),
+                incidencia.detalleCategoria(), incidencia.getArea().getNombre(), incidencia.getDescripcion(),
+                incidencia.getRegistradoPor(), incidencia.getPrioridad(), incidencia.getEstado(), incidencia.getNivelActual(),
+                incidencia.getBandeja(), FormatoFecha.lima(incidencia.getFechaRegistro()), ciclo.getNivel(),
+                ciclos.indexOf(ciclo) + 1, ciclos.size(), FormatoFecha.lima(ciclo.getInicio()),
+                FormatoFecha.lima(ciclo.getVencimiento()), ciclo.getPlazoMinutos(), consumidos, consumo, umbral,
                 SemaforoSla.clasificar(ciclo, incidencia.detieneSla(), consumo, umbral), eventos, avisos);
     }
 }

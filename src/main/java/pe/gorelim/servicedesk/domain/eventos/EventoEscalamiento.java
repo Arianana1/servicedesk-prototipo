@@ -1,31 +1,26 @@
 package pe.gorelim.servicedesk.domain.eventos;
 
+import pe.gorelim.servicedesk.domain.modelo.CicloSla;
+import pe.gorelim.servicedesk.domain.modelo.EstadoTicket;
+import pe.gorelim.servicedesk.domain.modelo.Incidencia;
 import pe.gorelim.servicedesk.domain.modelo.NivelSoporte;
 import pe.gorelim.servicedesk.domain.modelo.TipoEvento;
 
 import java.time.Instant;
 
-/** Venció el ciclo y la incidencia se escaló al nivel siguiente (CU10). */
+/** Venció el ciclo y la incidencia se escaló al nivel siguiente con un ciclo nuevo (CU10). */
 public record EventoEscalamiento(
-        Long incidenciaId,
-        String codigo,
-        Long cicloId,
+        Incidencia incidencia,
+        CicloSla ciclo,
         Instant instante,
-        NivelSoporte nivelOrigen,
+        CicloSla cicloNuevo,
+        NivelSoporte origen,
+        NivelSoporte destino,
         String bandejaOrigen,
-        NivelSoporte nivelDestino,
-        String bandejaDestino,
-        Instant venceNuevoCiclo,
-        String solicitante) implements EventoSla {
+        EstadoTicket estadoAnterior) implements EventoSla {
 
     @Override
-    public TipoEvento tipoEvento() {
+    public TipoEvento tipo() {
         return TipoEvento.ESCALAMIENTO;
-    }
-
-    @Override
-    public String detalle() {
-        return "Escalamiento automático por SLA de " + nivelOrigen + " (" + bandejaOrigen + ") a "
-                + nivelDestino + " (" + bandejaDestino + ")";
     }
 }

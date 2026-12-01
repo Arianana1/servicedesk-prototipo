@@ -27,8 +27,8 @@ public class GeneradorCodigoTicket implements IGeneradorCodigo {
 
     @Override
     @Transactional
-    public String siguienteCodigo(Instant instante) {
-        String periodo = PERIODO.format(instante);
+    public String siguiente(Instant fecha) {
+        String periodo = PERIODO.format(fecha);
         ContadorTicket contador = contadores.bloquearPeriodo(periodo)
                 .orElseGet(() -> contadores.save(new ContadorTicket(periodo)));
         return "INC-%s-%04d".formatted(periodo, contador.siguiente());

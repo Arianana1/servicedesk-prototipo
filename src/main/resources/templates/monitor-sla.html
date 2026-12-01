@@ -88,7 +88,7 @@
                             <i class="bi" th:classappend="${ev.icono()} + ' ' + ${ev.clase()}"></i>
                             <div>
                                 <span class="fw-semibold" th:text="${ev.etiqueta()}">Registro</span>
-                                <span class="text-tenue" th:text="${e.instanteLima()}">23/11/2026 08:00</span>
+                                <span class="text-tenue" th:text="${e.instanteLima()} + ' · ' + ${e.actor()}">23/11/2026 08:00 · PlanificadorSla</span>
                                 <div class="text-tenue" th:text="${e.detalle()}">Detalle</div>
                             </div>
                         </div>
@@ -99,8 +99,8 @@
                             <i class="bi" th:classappend="${av.icono()} + ' ' + ${av.clase()}" th:title="${av.etiqueta()}"></i>
                             <div>
                                 <span class="fw-semibold" th:text="${a.destinatario()}">N1-INFRAESTRUCTURA</span>
-                                <span class="text-tenue" th:text="'· ' + ${av.etiqueta()}">· Pendiente</span>
-                                <div class="text-tenue" th:text="${a.asunto()}">Asunto</div>
+                                <span class="text-tenue" th:text="'· ' + ${a.tipoEvento()} + ' · ' + ${av.etiqueta()}">· CREACION · Pendiente</span>
+                                <div class="text-tenue" th:text="${a.mensaje()}">Mensaje</div>
                             </div>
                         </div>
                     </div>

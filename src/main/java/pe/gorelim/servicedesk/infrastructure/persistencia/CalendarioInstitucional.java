@@ -1,15 +1,17 @@
-package pe.gorelim.servicedesk.infrastructure.calendario;
+package pe.gorelim.servicedesk.infrastructure.persistencia;
 
 import org.springframework.stereotype.Component;
 import pe.gorelim.servicedesk.application.FormatoFecha;
 import pe.gorelim.servicedesk.domain.modelo.Feriado;
 import pe.gorelim.servicedesk.domain.politicas.CalendarioHabiles;
 import pe.gorelim.servicedesk.domain.politicas.ICalendarioHabiles;
-import pe.gorelim.servicedesk.infrastructure.persistencia.FeriadoJpaRepository;
 
 import java.time.Instant;
 
-/** Calendario institucional: aplica la regla de CalendarioHabiles con los feriados configurados en la base. */
+/**
+ * Calendario institucional (componente «Calendario institucional», Figura 22): delega en CalendarioHabiles
+ * la regla de la sección 3.1 con los feriados configurados en la base (FeriadoJpaRepository).
+ */
 @Component
 public class CalendarioInstitucional implements ICalendarioHabiles {
 

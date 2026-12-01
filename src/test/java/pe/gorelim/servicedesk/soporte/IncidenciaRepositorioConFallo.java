@@ -31,11 +31,6 @@ public class IncidenciaRepositorioConFallo implements IIncidenciaRepositorio {
     }
 
     @Override
-    public Optional<Incidencia> findById(Long id) {
-        return real.findById(id);
-    }
-
-    @Override
     public Optional<Incidencia> findByCodigo(String codigo) {
         return real.findByCodigo(codigo);
     }

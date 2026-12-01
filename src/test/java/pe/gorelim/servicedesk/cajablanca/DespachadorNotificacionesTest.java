@@ -6,6 +6,7 @@ import pe.gorelim.servicedesk.application.puertos.INotificacionRepositorio;
 import pe.gorelim.servicedesk.application.puertos.INotificador;
 import pe.gorelim.servicedesk.domain.modelo.EstadoNotificacion;
 import pe.gorelim.servicedesk.domain.modelo.Notificacion;
+import pe.gorelim.servicedesk.domain.modelo.TipoEvento;
 import pe.gorelim.servicedesk.infrastructure.notificacion.DespachadorNotificaciones;
 
 import java.time.Instant;
@@ -43,8 +44,8 @@ class DespachadorNotificacionesTest {
     }
 
     private static Notificacion avisoPendiente() {
-        return new Notificacion(1L, "N1-INFRAESTRUCTURA", "[INC-202611-0001] Nueva incidencia CRITICA",
-                "Se registró la incidencia INC-202611-0001.", AHORA);
+        return new Notificacion(1L, "INC-202611-0001", TipoEvento.CREACION, "N1-INFRAESTRUCTURA",
+                "Nueva incidencia INC-202611-0001 (CRITICA), vence 23/11/2026 10:00 (hora de Lima)", AHORA);
     }
 
     @Test
@@ -64,7 +65,7 @@ class DespachadorNotificacionesTest {
 
         assertThat(aviso.getEstado()).isEqualTo(EstadoNotificacion.FALLIDA);
         assertThat(aviso.getIntentos()).isEqualTo(Notificacion.MAX_INTENTOS);
-        assertThat(aviso.getUltimoError()).contains("no disponible");
+        assertThat(aviso.getUltimoIntento()).isEqualTo(AHORA);
         despachador.despachar();
         assertThat(aviso.getIntentos()).isEqualTo(3);
     }
@@ -81,7 +82,7 @@ class DespachadorNotificacionesTest {
 
         assertThat(aviso.getEstado()).isEqualTo(EstadoNotificacion.ENVIADA);
         assertThat(aviso.getIntentos()).isEqualTo(1);
-        assertThat(aviso.getEnviadaEn()).isEqualTo(AHORA);
+        assertThat(aviso.getUltimoIntento()).isEqualTo(AHORA);
         assertThat(entregados).containsExactly(aviso);
     }
 }

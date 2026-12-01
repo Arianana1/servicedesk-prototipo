@@ -13,3 +13,8 @@ coherencia entre el informe y la interfaz web del 01/12/2026.
 | D06 | El portal dependía del paquete api y la API de infrastructure, contra la dirección de capas | Clases de conversión y de demostración ubicadas en otra capa | EntradaRegistro pasó al paquete entrada y DemoRelojController a infrastructure.reloj | Resuelto |
 | D07 | Sin conexión a Internet, el portal perdía los estilos y el menú desplegable (cambiar usuario y cerrar sesión) | Bootstrap y Bootstrap Icons se cargaban desde una CDN | Se sirven como WebJars desde la propia aplicación (ADR-06) | Resuelto |
 | D08 | El Monitor SLA mostraba al Usuario Final el estado de sus incidencias, que es CU02 (fuera del prototipo) | La vista se abrió a todos los roles | El monitor se restringió a Técnicos N1 y N2 y Supervisor OTI y se quitaron los conteos por estado (ADR-07; prueba UI01) | Resuelto |
+
+**Revisión de trazabilidad diseño ↔ código (01/12/2026).** Los nombres de métodos, atributos y paquetes del código se
+alinearon con las Figuras 9 y 11 a 21 del Informe Final (por ejemplo, `IPriorizador.calcular`, `IGeneradorCodigo.siguiente`,
+`ValidadorRegistroIncidencia.EntradaValida`, `RegistroHistorial` con actor y transición para RF08, y `CalendarioInstitucional`
+y `SeguridadConfig` en `infrastructure.persistencia` y `infrastructure.configuracion`).

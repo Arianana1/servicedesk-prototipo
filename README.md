@@ -141,11 +141,11 @@ despachados (`AVISO a ...`) unos 5 s después.
 
 - **Código de ticket**: `INC-AAAAMM-NNNN`, correlativo mensual (mes calendario de Lima).
 - **Prioridad** (Tabla 3): criticidad del tipo × urgencia → Crítica / Alta / Media / Baja.
-- **Plazo por ciclo** (Tabla 4): Crítica 2 h, Alta 4 h, Media 8 h, Baja 24 h hábiles; alerta al 80 % (umbral leído de `PoliticaSla`).
+- **Plazo por ciclo** (Tabla 4): Crítica 2 h, Alta 4 h, Media 8 h, Baja 24 h hábiles; alerta al 80 % (`porcentajeAlerta` de `PoliticaSla`).
 - **Calendario hábil**: lunes a viernes `[08:00, 18:00)` de `America/Lima`, granularidad de 1 minuto, sin feriados.
   Fuera de horario, el ciclo empieza en el siguiente instante hábil. Cada escalamiento abre un ciclo nuevo con el
   plazo íntegro desde el vencimiento teórico del anterior.
-- **Bandejas**: `N1-INFRAESTRUCTURA`, `N1-APLICACIONES`, `N2-INFRAESTRUCTURA`, `N2-APLICACIONES`, `SUPERVISOR-OTI`.
+- **Bandejas**: `N1-INFRAESTRUCTURA` y `N1-APLICACIONES` (asignadas por el creador de cada categoría); al escalar, `N2` y `SUPERVISOR_OTI` (asignadas por la cadena de niveles, `ResultadoDerivacion`).
 - **Avisos**: registro → bandeja N1; alerta → bandeja responsable y Supervisor OTI; escalamiento → grupo destino,
   grupo de origen, Supervisor OTI y usuario; vencimiento final → Supervisor OTI. Se despachan cada 5 s, con un
   máximo de 3 intentos.
