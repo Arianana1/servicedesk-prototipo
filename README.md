@@ -19,14 +19,17 @@ Los demás casos de uso del catálogo (CU02–CU08, CU11–CU14) están fuera de
 | Vista | Quién | Qué muestra |
 |---|---|---|
 | `/login` | Todos | Inicio de sesión. En el perfil demo, botones que completan los usuarios de prueba. |
-| `/incidencias/nueva` | `ufinal` | Formulario guiado de CU01: selector visual de categoría, campo propio dinámico, validación conjunta (FE1). |
-| `/incidencias/confirmacion` | `ufinal` | Comprobante con código, prioridad, bandeja y ciclo SLA (imprimible). |
-| `/monitor` | Todos | **Monitor SLA de solo lectura**: semáforo y barra de consumo del ciclo (verde < 80 %, ámbar CU09, rojo CU10), línea de tiempo del `RegistroHistorial` y avisos simulados (`Notificacion`). |
+| `/incidencias/nueva` | `ufinal` | Formulario de CU01 con selector de categoría, campo propio dinámico y validación conjunta (FE1). |
+| `/incidencias/confirmacion` | `ufinal` | Comprobante con código, prioridad, bandeja y vencimiento. |
+| `/monitor` | `tecn1`, `tecn2`, `sup` | **Monitor SLA de solo lectura**: evidencia de la alerta CU09 y del escalamiento CU10 (barra de consumo del ciclo, historial y avisos). |
 
-El Monitor SLA filtra según el rol: el Usuario Final ve sus incidencias; `tecn1` y `tecn2`, las de su nivel vigente
-(con la opción «Todas»); `sup`, todas. **No** permite atender, resolver, comentar, reabrir ni editar: solo observa el
-efecto de CU01, CU09 y CU10. La barra superior muestra el rol activo, la hora institucional de Lima y un menú
-«Cambiar usuario». Al iniciar sesión, el Usuario Final va al registro y los demás roles al Monitor SLA.
+El Monitor SLA es solo para los receptores de los avisos de CU09 y CU10: `tecn1` y `tecn2` ven las incidencias de su
+nivel vigente (con la opción «Todas») y `sup`, todas. El Usuario Final no accede (403), porque la consulta de estado
+(CU02) y el tablero (CU11) están fuera del prototipo. El monitor no permite atender, resolver, comentar, reabrir ni
+editar. Al iniciar sesión, el Usuario Final va al registro y los demás roles al Monitor SLA.
+
+Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 se sirven como WebJars desde la propia aplicación: el portal funciona sin
+Internet. Las decisiones de arquitectura y los defectos están en [`docs/`](docs/).
 
 En el perfil demo aparece una barra de simulación ligera: +30 min, +1 h, «Día hábil siguiente» y
 **«Ejecutar Planificador SLA»**, que invoca la API interna como lo hace el planificador. El interruptor «Auto (10 s)»
@@ -116,7 +119,7 @@ reduce el período del Planificador SLA a 15 s y habilita la consola H2.
 | `/h2-console` | Consola H2 (JDBC URL `jdbc:h2:mem:servicedesk`, usuario `sa`, sin contraseña) |
 
 Guion de demostración desde la interfaz: inicie sesión como `ufinal`, registre una «Caída de red» con urgencia ALTA
-(Crítica, vence en 2 h hábiles), abra el Monitor SLA y use la barra de simulación: +1 h y luego +30 min (≈ 90 %) →
+(Crítica, vence en 2 h hábiles), cambie a `tecn1` con el menú de usuario y use la barra de simulación: +1 h y luego +30 min (≈ 90 %) →
 «Ejecutar Planificador SLA» muestra la alerta CU09; +30 min y otra ejecución → el ticket se escala a N2 (CU10). Cambie a `tecn2` para
 verlo en su bandeja y a `sup` para seguir hasta el vencimiento final.
 
@@ -191,8 +194,8 @@ pe.gorelim.servicedesk
 - **45 de caja negra** (`src/test/java/.../cajanegra`): CN01–CN51. Los casos CN40–CN46 se verifican en un único
   recorrido continuo del mismo ticket.
 - **24 de caja blanca y de patrones** (`src/test/java/.../cajablanca`): CB01–CB21, FM1, FM2 y CR1–CR3.
-- **4 complementarias de la interfaz** (`src/test/java/.../portal`): UI01–UI04 (filtro del Monitor SLA por rol,
-  paso de bandeja tras CU10, semáforo y trazabilidad de CU09, redirección por rol al iniciar sesión).
+- **4 complementarias de la interfaz** (`src/test/java/.../portal`): UI01–UI04 (acceso al Monitor SLA solo para
+  técnicos y supervisor, paso de bandeja tras CU10, semáforo y trazabilidad de CU09, redirección por rol al iniciar sesión).
 
 Cada prueba muestra su código en `@DisplayName`. Resultados en `target/surefire-reports`; cobertura JaCoCo en
 `target/site/jacoco/index.html`. Las pruebas de integración usan un reloj controlado (`RelojPrueba`) y no programan

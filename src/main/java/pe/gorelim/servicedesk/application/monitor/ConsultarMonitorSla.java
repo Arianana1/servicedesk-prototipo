@@ -20,9 +20,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Consulta de solo lectura que alimenta el Monitor SLA del prototipo: hace visibles los efectos de
- * CU01 (registro), de la regla CU09 (alerta) y de CU10 (escalamiento). No modifica ningún dato y no
- * implementa la atención de incidencias (CU02–CU08 y CU11–CU14 están fuera del prototipo).
+ * Consulta de solo lectura que alimenta el Monitor SLA: hace observables, para los receptores de los avisos
+ * (Técnicos N1 y N2 y Supervisor OTI), las postcondiciones de la regla CU09 (alerta) y de CU10 (escalamiento):
+ * ciclo SLA vigente, historial y avisos. No modifica datos ni implementa casos de uso fuera del prototipo
+ * (CU02–CU08 y CU11–CU14).
  */
 @Service
 public class ConsultarMonitorSla {
@@ -47,15 +48,11 @@ public class ConsultarMonitorSla {
         this.reloj = reloj;
     }
 
-    /**
-     * @param solicitante si no es nulo, solo las incidencias de ese usuario
-     * @param nivel       si no es nulo, solo las incidencias cuyo nivel vigente es ese
-     */
+    /** @param nivel si no es nulo, solo las incidencias cuyo nivel vigente es ese; si es nulo, todas */
     @Transactional(readOnly = true)
-    public List<VistaIncidenciaSla> listar(String solicitante, NivelSoporte nivel) {
+    public List<VistaIncidenciaSla> listar(NivelSoporte nivel) {
         Instant ahora = reloj.ahora();
         return incidencias.findAllByOrderByIdDesc().stream()
-                .filter(incidencia -> solicitante == null || solicitante.equals(incidencia.getSolicitante()))
                 .filter(incidencia -> nivel == null || nivel == incidencia.getNivel())
                 .map(incidencia -> vista(incidencia, ahora))
                 .toList();

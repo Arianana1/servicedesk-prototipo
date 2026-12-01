@@ -3,7 +3,6 @@ package pe.gorelim.servicedesk.portal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import pe.gorelim.servicedesk.application.ComandoRegistro;
 import pe.gorelim.servicedesk.application.EscalarSlaUC;
 import pe.gorelim.servicedesk.application.FormatoFecha;
 import pe.gorelim.servicedesk.application.monitor.SemaforoSla;
@@ -22,8 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Pruebas complementarias de la interfaz (no forman parte de CN/CB del informe): Monitor SLA de solo lectura
- * y redirección por rol. UI01–UI04.
+ * Pruebas complementarias de la interfaz (no forman parte de CN/CB del informe): alcance y contenido del
+ * Monitor SLA de solo lectura y redirección por rol. UI01–UI04.
  */
 class MonitorSlaPortalTest extends PruebaIntegracion {
 
@@ -43,13 +42,13 @@ class MonitorSlaPortalTest extends PruebaIntegracion {
     }
 
     @Test
-    @DisplayName("UI01 Monitor del Usuario Final: solo muestra sus propias incidencias")
+    @DisplayName("UI01 Alcance del Monitor SLA: solo lo observan los receptores de avisos (N1, N2, Supervisor); el Usuario Final no (403)")
     void ui01() throws Exception {
-        String propia = registrarCritica().codigo();
-        String ajena = registrarIncidencia.ejecutar(new ComandoRegistro(idTipo("Caída de red"), idArea("Logística"),
-                "BAJA", "Impresora sin red en Logística", "PAT-9", null, null, "otro.usuario")).codigo();
+        String codigo = registrarCritica().codigo();
 
-        assertThat(codigos(monitorComo("ufinal", "USUARIO_FINAL", "mi-nivel"))).containsExactly(propia).doesNotContain(ajena);
+        mvc.perform(get("/monitor").with(user("ufinal").roles("USUARIO_FINAL"))).andExpect(status().isForbidden());
+        assertThat(codigos(monitorComo("tecn1", "TECNICO_N1", "mi-nivel"))).containsExactly(codigo);
+        assertThat(codigos(monitorComo("sup", "SUPERVISOR_OTI", "mi-nivel"))).containsExactly(codigo);
     }
 
     @Test

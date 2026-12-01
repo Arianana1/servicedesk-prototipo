@@ -75,12 +75,12 @@ public class SeguridadConfig {
     @Order(3)
     public SecurityFilterChain cadenaPortal(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(autorizacion -> autorizacion
-                        .requestMatchers("/login", "/css/**", "/error").permitAll()
+                        .requestMatchers("/login", "/css/**", "/webjars/**", "/error").permitAll()
                         // Solo existen en el perfil demo (reloj desplazable y consola H2).
                         .requestMatchers("/demo/**", "/h2-console/**").permitAll()
                         .requestMatchers("/incidencias/**").hasRole(ROL_USUARIO_FINAL)
-                        .requestMatchers("/", "/monitor/**")
-                        .hasAnyRole(ROL_USUARIO_FINAL, "TECNICO_N1", "TECNICO_N2", "SUPERVISOR_OTI")
+                        // Monitor SLA: evidencia de solo lectura de CU09 y CU10 para los receptores de sus avisos.
+                        .requestMatchers("/monitor/**").hasAnyRole("TECNICO_N1", "TECNICO_N2", "SUPERVISOR_OTI")
                         .anyRequest().authenticated())
                 .formLogin(formulario -> formulario
                         .loginPage("/login")

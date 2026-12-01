@@ -3,6 +3,7 @@ package pe.gorelim.servicedesk.portal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.TransactionException;
 import org.springframework.ui.Model;
@@ -42,9 +43,12 @@ public class RegistroIncidenciaController {
         return "login";
     }
 
+    /** Página de inicio según el rol: el Usuario Final registra (CU01); los demás observan el Monitor SLA. */
     @GetMapping("/")
-    public String inicio() {
-        return "redirect:/monitor";
+    public String inicio(Authentication autenticacion) {
+        boolean usuarioFinal = autenticacion.getAuthorities().stream()
+                .anyMatch(autoridad -> "ROLE_USUARIO_FINAL".equals(autoridad.getAuthority()));
+        return usuarioFinal ? "redirect:/incidencias/nueva" : "redirect:/monitor";
     }
 
     @GetMapping("/incidencias/nueva")

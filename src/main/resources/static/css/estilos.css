@@ -13,7 +13,7 @@
   --bs-body-color: #1E293B;
   --bs-border-radius: .6rem;
 }
-body { background: var(--sd-fondo); font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .95rem; }
+body { background: var(--sd-fondo); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .95rem; }
 .btn-primary { --bs-btn-bg: var(--sd-marino); --bs-btn-border-color: var(--sd-marino);
   --bs-btn-hover-bg: #1B3F7A; --bs-btn-hover-border-color: #1B3F7A; --bs-btn-active-bg: #0A1F40; }
 .text-tenue { color: var(--sd-tenue) !important; }

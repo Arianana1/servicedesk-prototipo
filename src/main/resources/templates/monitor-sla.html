@@ -11,10 +11,9 @@
         <div>
             <h1 class="h4 sd-titulo mb-0">Monitor SLA</h1>
             <p class="small text-tenue mb-0">
-                <span th:if="${esUsuarioFinal}">Mis incidencias</span>
-                <span th:if="${!esUsuarioFinal and !verTodas}" th:text="'Bandeja de nivel ' + ${@ui.nivel(nivelDelRol).etiqueta()}">Nivel N1</span>
-                <span th:if="${!esUsuarioFinal and verTodas}">Todas las incidencias</span>
-                · solo lectura
+                <span th:if="${!verTodas}" th:text="'Bandeja de nivel ' + ${@ui.nivel(nivelDelRol).etiqueta()}">Nivel N1</span>
+                <span th:if="${verTodas}">Todas las incidencias</span>
+                · solo lectura · alerta CU09 y escalamiento CU10
             </p>
         </div>
         <div class="d-flex align-items-center gap-3">
@@ -29,18 +28,17 @@
         </div>
     </div>
 
-    <div class="d-flex flex-wrap gap-3 small mb-3" th:unless="${incidencias.isEmpty()}">
+    <!-- Leyenda de colores del ciclo SLA (sin conteos: el monitor no es el tablero de CU11). -->
+    <div class="d-flex flex-wrap gap-3 small text-tenue mb-3" th:unless="${incidencias.isEmpty()}">
         <span th:each="s : ${T(pe.gorelim.servicedesk.application.monitor.SemaforoSla).values()}" th:if="${s.name() != 'DETENIDO'}"
               th:with="sim=${@ui.semaforo(s)}" th:classappend="${sim.clase()}" th:title="${sim.ayuda()}">
             <span class="sd-punto me-1"></span><span th:text="${sim.etiqueta()}">En plazo</span>
-            <strong th:text="${#lists.size(incidencias.?[semaforo.name() == '__${s.name()}__'])}">0</strong>
         </span>
     </div>
 
     <section class="sd-card p-5 text-center text-tenue" th:if="${incidencias.isEmpty()}">
         <i class="bi bi-inbox fs-2"></i>
-        <p class="mt-2 mb-3">No hay incidencias para mostrar.</p>
-        <a class="btn btn-primary btn-sm" th:if="${esUsuarioFinal}" th:href="@{/incidencias/nueva}">Registrar incidencia</a>
+        <p class="mt-2 mb-3">No hay incidencias para mostrar. Aparecerán cuando el Usuario Final registre una.</p>
         <a class="btn btn-light border btn-sm" th:if="${puedeFiltrar and !verTodas}" th:href="@{/monitor(vista='todas')}">Ver todas</a>
     </section>
 
