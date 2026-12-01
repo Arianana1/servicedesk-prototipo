@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acceso no permitido · Mesa de Ayuda OTI</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header class="barra">
+    <strong>GORELIM · OTI — Mesa de Ayuda de TI</strong>
+</header>
+<main class="contenedor">
+    <section class="tarjeta">
+        <h1>Acceso no permitido</h1>
+        <div class="alerta error" role="alert">
+            Su rol no tiene funciones habilitadas en este prototipo.
+        </div>
+        <p>
+            El prototipo vertical implementa el registro de incidencias (CU01), que solo puede realizar el
+            <strong>Usuario Final</strong>, y el control automático del SLA (CU10 y regla CU09), que ejecuta el
+            Planificador SLA sin intervención de usuarios.
+        </p>
+        <p>
+            Los Técnicos N1 y N2 y el Supervisor OTI participan como receptores de los avisos de alerta y de
+            escalamiento, que se registran en el log de la aplicación. Sus pantallas de atención, tablero y
+            reportes corresponden a casos de uso que no forman parte del prototipo.
+        </p>
+        <form th:action="@{/logout}" method="post" class="acciones">
+            <button type="submit" class="boton">Cerrar sesión e ingresar con otro usuario</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

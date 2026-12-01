@@ -46,6 +46,10 @@ tareas de `.vscode/tasks.json` (Terminal → Run Task).
 | `tecn2` | `tecn2123` | `TECNICO_N2` | No (403) |
 | `sup` | `sup123` | `SUPERVISOR_OTI` | No (403) |
 
+Si `tecn1`, `tecn2` o `sup` inician sesión en el portal, ven la página «Acceso no permitido»
+(`templates/error/403.html`): sus pantallas corresponden a casos de uso fuera del prototipo, y en él participan
+como receptores de los avisos de alerta y escalamiento.
+
 Token técnico de la API interna (cabecera `X-Internal-Token`): `token-interno-demo`
 (propiedad `servicedesk.jobs.token`; se puede reemplazar con la variable de entorno `SERVICEDESK_JOBS_TOKEN`).
 
@@ -128,7 +132,7 @@ Feriados 2026: 1/1, 2/4, 3/4, 1/5, 29/6, 28/7, 29/7, 30/8, 8/10, 1/11, 8/12, 25/
 
 ```
 pe.gorelim.servicedesk
-├── portal          RegistroIncidenciaController, FormularioIncidencia (+ login, registrar, confirmacion)
+├── portal          RegistroIncidenciaController, FormularioIncidencia (+ login, registrar, confirmacion, error/403)
 ├── api             TicketsRestController, JobsSlaRestController, ManejadorErroresApi
 ├── entrada         EntradaRegistro (conversión común MultipartFile → ArchivoAdjunto; D06)
 ├── application     RegistrarIncidenciaUC, ValidadorRegistroIncidencia, EvaluarSlaJob, EscalarSlaUC, MonitorearSlaUC, DTO
