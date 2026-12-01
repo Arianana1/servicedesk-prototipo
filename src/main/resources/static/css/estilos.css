@@ -1,121 +1,71 @@
-/* Mesa de Ayuda OTI · GORELIM — tema institucional sobre Bootstrap 5 */
+/* Mesa de Ayuda OTI · GORELIM — tema ligero sobre Bootstrap 5 */
 :root {
   --sd-marino: #0F2C59;
-  --sd-marino-2: #1B3F7A;
   --sd-fondo: #F8FAFC;
-  --sd-borde: #E2E8F0;
-  --sd-texto: #0F172A;
+  --sd-borde: #E5E9F0;
   --sd-tenue: #64748B;
+  /* Colores representativos del SLA */
   --sd-verde: #16A34A;
-  --sd-ambar: #D97706;
+  --sd-ambar: #F59E0B;
   --sd-rojo: #DC2626;
-  --sd-negro: #111827;
-  --bs-primary: #0F2C59;
-  --bs-primary-rgb: 15, 44, 89;
+  --sd-gris: #475569;
   --bs-body-bg: #F8FAFC;
-  --bs-body-color: #0F172A;
-  --bs-border-radius: .75rem;
-  --bs-link-color: #1B3F7A;
+  --bs-body-color: #1E293B;
+  --bs-border-radius: .6rem;
 }
-body { background: var(--sd-fondo); font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--sd-fondo); font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .95rem; }
 .btn-primary { --bs-btn-bg: var(--sd-marino); --bs-btn-border-color: var(--sd-marino);
-  --bs-btn-hover-bg: var(--sd-marino-2); --bs-btn-hover-border-color: var(--sd-marino-2);
-  --bs-btn-active-bg: #0A1F40; --bs-btn-active-border-color: #0A1F40; }
-.btn-outline-primary { --bs-btn-color: var(--sd-marino); --bs-btn-border-color: var(--sd-marino);
-  --bs-btn-hover-bg: var(--sd-marino); --bs-btn-hover-border-color: var(--sd-marino);
-  --bs-btn-active-bg: var(--sd-marino); --bs-btn-active-border-color: var(--sd-marino); }
+  --bs-btn-hover-bg: #1B3F7A; --bs-btn-hover-border-color: #1B3F7A; --bs-btn-active-bg: #0A1F40; }
 .text-tenue { color: var(--sd-tenue) !important; }
 
 /* Barra superior */
 .sd-navbar { background: var(--sd-marino); }
-.sd-navbar .navbar-brand { font-weight: 700; letter-spacing: .2px; }
-.sd-navbar .nav-link { color: rgba(255,255,255,.8); border-radius: .5rem; padding: .4rem .75rem !important; }
+.sd-navbar .navbar-brand { font-weight: 700; white-space: nowrap; font-size: 1.05rem; }
+.sd-navbar .nav-link { color: rgba(255,255,255,.75); padding: .35rem .7rem !important; border-radius: .4rem; white-space: nowrap; }
 .sd-navbar .nav-link:hover, .sd-navbar .nav-link.active { color: #fff; background: rgba(255,255,255,.12); }
-.sd-navbar .navbar-brand { white-space: nowrap; }
-.sd-reloj { font-variant-numeric: tabular-nums; background: rgba(255,255,255,.1); border-radius: .5rem; padding: .3rem .65rem; }
-.sd-rol { background: #fff; color: var(--sd-marino); border-radius: 999px; padding: .3rem .75rem; font-weight: 600; font-size: .85rem; }
+.sd-hora { font-variant-numeric: tabular-nums; opacity: .85; }
 
 /* Barra de simulación (perfil demo) */
-.sd-demo { background: linear-gradient(90deg, #13294B, #1B3F7A); color: #fff; }
-.sd-demo .btn { --bs-btn-padding-y: .3rem; --bs-btn-font-size: .85rem; }
-.sd-demo .form-control { max-width: 210px; }
+.sd-demo { background: #EEF2F8; border-bottom: 1px solid var(--sd-borde); font-size: .85rem; }
 
-/* Tarjetas */
-.sd-card { background: #fff; border: 1px solid var(--sd-borde); border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 18px rgba(15,23,42,.05); }
+/* Superficies */
+.sd-card { background: #fff; border: 1px solid var(--sd-borde); border-radius: .8rem; }
 .sd-titulo { font-weight: 700; color: var(--sd-marino); }
-.sd-cu { font-size: .7rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; border-radius: 999px; padding: .15rem .55rem;
-  background: #E0E7FF; color: #3730A3; white-space: nowrap; }
-.sd-paso { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--sd-marino); color: #fff; font-weight: 700; font-size: .9rem; flex: none; }
 
-/* Selector de categoría */
-.sd-categoria { cursor: pointer; border: 2px solid var(--sd-borde); border-radius: 1rem; padding: 1rem; height: 100%; transition: all .15s ease; background: #fff; }
-.sd-categoria:hover { border-color: #93A8D0; }
-.btn-check:checked + .sd-categoria { border-color: var(--sd-marino); box-shadow: 0 0 0 .25rem rgba(15,44,89,.12); background: #F1F5FD; }
-.sd-categoria .sd-icono-grande { font-size: 2rem; color: var(--sd-marino); }
+/* Insignias de prioridad: rojo, naranja, azul y verde */
+.sd-pri { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 600; padding: .15rem .55rem; border-radius: 999px; }
+.prioridad-critica { background: #FEE2E2; color: #B91C1C; }
+.prioridad-alta { background: #FFEDD5; color: #C2410C; }
+.prioridad-media { background: #DBEAFE; color: #1D4ED8; }
+.prioridad-baja { background: #DCFCE7; color: #15803D; }
 
-/* Insignias */
-.sd-badge { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .25rem .65rem; font-size: .78rem; font-weight: 600; line-height: 1.2; }
-.prioridad-critica { background: #FEE2E2; color: #991B1B; }
-.prioridad-alta { background: #FFEDD5; color: #9A3412; }
-.prioridad-media { background: #DBEAFE; color: #1E40AF; }
-.prioridad-baja { background: #DCFCE7; color: #166534; }
-.estado-abierta { background: #E0F2FE; color: #075985; }
-.estado-proceso { background: #EDE9FE; color: #5B21B6; }
-.estado-escalada { background: #FEF3C7; color: #92400E; }
-.estado-cerrada { background: #E2E8F0; color: #334155; }
-.nivel-n1, .nivel-n2, .nivel-sup { background: #EEF2FF; color: var(--sd-marino); }
-.nivel-sup { background: #0F2C59; color: #fff; }
-.categoria-infra, .categoria-apps { background: #F1F5F9; color: #334155; }
-.rol-usuario, .rol-tecnico, .rol-supervisor { background: #EEF2FF; color: var(--sd-marino); }
-
-/* Semáforo SLA */
+/* Semáforo SLA: verde en plazo, ámbar en alerta (CU09), rojo vencido (CU10), gris incumplido o detenido */
 .sla-plazo { --sd-sla: var(--sd-verde); }
 .sla-alerta { --sd-sla: var(--sd-ambar); }
 .sla-vencido { --sd-sla: var(--sd-rojo); }
-.sla-incumplido { --sd-sla: var(--sd-negro); }
+.sla-incumplido { --sd-sla: var(--sd-gris); }
 .sla-detenido { --sd-sla: #94A3B8; }
-.sd-sla-etiqueta { color: var(--sd-sla); font-weight: 700; }
-.sd-progreso { height: 14px; background: #EEF2F7; border-radius: 999px; position: relative; overflow: visible; }
-.sd-progreso .progress-bar { background: var(--sd-sla); border-radius: 999px; transition: width .6s ease; }
-.sd-umbral { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--sd-ambar); }
-.sd-umbral::after { content: attr(data-etiqueta); position: absolute; top: -1.35rem; transform: translateX(-50%); font-size: .68rem; color: var(--sd-ambar); font-weight: 700; white-space: nowrap; }
-.sd-ticket { border-left: 6px solid var(--sd-sla); }
-.sd-ticket.sla-alerta .sd-pulso { animation: sd-pulso 1.6s infinite; }
-@keyframes sd-pulso { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-.sd-icono-cat { width: 3rem; height: 3rem; border-radius: .9rem; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 1.5rem; background: #EEF2FF; color: var(--sd-marino); flex: none; }
+.sd-sla { color: var(--sd-sla); font-weight: 600; }
+.sd-punto { width: .6rem; height: .6rem; border-radius: 50%; background: var(--sd-sla); display: inline-block; }
+.sd-barra { height: 8px; background: #EDF1F6; border-radius: 999px; }
+.sd-barra .progress-bar { background: var(--sd-sla); border-radius: 999px; }
+.sd-ticket { border-left: 4px solid var(--sd-sla); }
 
-/* Línea de tiempo */
-.sd-timeline { list-style: none; padding-left: 0; margin: 0; position: relative; }
-.sd-timeline::before { content: ""; position: absolute; left: 1rem; top: .5rem; bottom: .5rem; width: 2px; background: var(--sd-borde); }
-.sd-timeline li { position: relative; padding-left: 2.9rem; padding-bottom: 1rem; }
-.sd-timeline li:last-child { padding-bottom: 0; }
-.sd-timeline .sd-punto { position: absolute; left: 0; top: 0; width: 2.1rem; height: 2.1rem; border-radius: 50%; display: inline-flex;
-  align-items: center; justify-content: center; color: #fff; font-size: 1rem; box-shadow: 0 0 0 4px #fff; }
-.evento-creacion { background: #2563EB; }
-.evento-alerta { background: var(--sd-ambar); }
-.evento-escalamiento { background: #7C3AED; }
-.evento-final { background: var(--sd-negro); }
+/* Selector de categoría */
+.sd-categoria { cursor: pointer; border: 1.5px solid var(--sd-borde); border-radius: .7rem; padding: .7rem .9rem; background: #fff; width: 100%; }
+.btn-check:checked + .sd-categoria { border-color: var(--sd-marino); background: #F1F5FD; }
+.sd-categoria i { font-size: 1.3rem; color: var(--sd-marino); }
 
-/* Avisos */
-.sd-avisos { max-height: 26rem; overflow-y: auto; padding-right: .25rem; }
-.sd-aviso { border: 1px solid var(--sd-borde); border-radius: .75rem; padding: .6rem .75rem; background: #FCFDFE; }
-.aviso-pendiente { background: #FEF3C7; color: #92400E; }
-.aviso-enviado { background: #DCFCE7; color: #166534; }
-.aviso-fallido { background: #FEE2E2; color: #991B1B; }
+/* Línea de tiempo y avisos */
+.sd-evento i { width: 1.2rem; text-align: center; }
+.evento-creacion { color: #2563EB; }
+.evento-alerta { color: var(--sd-ambar); }
+.evento-escalamiento { color: #7C3AED; }
+.evento-final { color: var(--sd-gris); }
+.aviso-pendiente { color: var(--sd-ambar); }
+.aviso-enviado { color: var(--sd-verde); }
+.aviso-fallido { color: var(--sd-rojo); }
 
-/* Contadores */
-.sd-contador { border-radius: 1rem; padding: .9rem 1rem; background: #fff; border: 1px solid var(--sd-borde); }
-.sd-contador .valor { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.sd-codigo { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; color: var(--sd-marino); }
 
-/* Comprobante */
-.sd-check { width: 4.5rem; height: 4.5rem; border-radius: 50%; background: #DCFCE7; color: var(--sd-verde); display: inline-flex;
-  align-items: center; justify-content: center; font-size: 2.4rem; }
-.sd-codigo { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 800; color: var(--sd-marino); letter-spacing: .5px; }
-.sd-login { min-height: calc(100vh - 56px); }
-
-@media print {
-  .sd-navbar, .sd-demo, .no-imprimir { display: none !important; }
-  .sd-card { box-shadow: none; }
-}
+@media print { .sd-navbar, .sd-demo, .no-imprimir { display: none !important; } }

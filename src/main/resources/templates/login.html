@@ -4,87 +4,40 @@
 <body>
 <nav th:replace="~{fragmentos :: barra('login')}"></nav>
 
-<main class="container-xl sd-login d-flex align-items-center py-4">
-    <div class="row w-100 justify-content-center g-4 align-items-stretch">
-        <div class="col-lg-5">
-            <section class="sd-card p-4 p-md-5 h-100">
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <span class="sd-icono-cat"><i class="bi bi-shield-lock"></i></span>
-                    <div>
-                        <h1 class="h4 sd-titulo mb-0">Iniciar sesión</h1>
-                        <p class="text-tenue small mb-0">Sistema de Mesa de Ayuda de TI · Prototipo vertical</p>
-                    </div>
-                </div>
+<main class="container py-5">
+    <section class="sd-card p-4 mx-auto" style="max-width: 400px">
+        <h1 class="h5 sd-titulo mb-1">Iniciar sesión</h1>
+        <p class="text-tenue small mb-4">Mesa de Ayuda de TI · prototipo</p>
 
-                <div class="alert alert-danger d-flex gap-2" role="alert" th:if="${param.error}">
-                    <i class="bi bi-x-circle-fill"></i><span>Usuario o contraseña incorrectos.</span>
-                </div>
-                <div class="alert alert-success d-flex gap-2" role="status" th:if="${param.salida}">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <span th:if="${param.usuario == null}">Cerró sesión correctamente.</span>
-                    <span th:if="${param.usuario != null}">Sesión cerrada. Ingrese la contraseña de
-                        <strong th:text="${param.usuario[0]}">tecn1</strong> para continuar.</span>
-                </div>
-
-                <form th:action="@{/login}" method="post" novalidate>
-                    <div class="mb-3">
-                        <label for="username" class="form-label fw-semibold">Usuario</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-person"></i></span>
-                            <input type="text" class="form-control" id="username" name="username" autocomplete="username"
-                                   required th:value="${param.usuario != null} ? ${param.usuario[0]} : ''"
-                                   th:autofocus="${param.usuario == null}">
-                        </div>
-                    </div>
-                    <div class="mb-4">
-                        <label for="password" class="form-label fw-semibold">Contraseña</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-key"></i></span>
-                            <input type="password" class="form-control" id="password" name="password"
-                                   autocomplete="current-password" required th:autofocus="${param.usuario != null}">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100 py-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>Ingresar
-                    </button>
-                </form>
-            </section>
+        <div class="alert alert-danger py-2 small" role="alert" th:if="${param.error}">Usuario o contraseña incorrectos.</div>
+        <div class="alert alert-success py-2 small" role="status" th:if="${param.salida}">
+            <span th:if="${param.usuario == null}">Sesión cerrada.</span>
+            <span th:if="${param.usuario != null}">Ingrese la contraseña de <strong th:text="${param.usuario[0]}">tecn1</strong>.</span>
         </div>
 
-        <div class="col-lg-5">
-            <section class="sd-card p-4 p-md-5 h-100">
-                <h2 class="h6 sd-titulo mb-3"><i class="bi bi-diagram-3 me-1"></i>¿Qué muestra este prototipo?</h2>
-                <ul class="list-unstyled d-grid gap-3 mb-4">
-                    <li class="d-flex gap-3"><span class="sd-paso">1</span>
-                        <div><strong>CU01 · Registrar incidencia</strong>
-                            <div class="small text-tenue">El Usuario Final registra; el sistema valida, prioriza, calcula el SLA y asigna la bandeja N1.</div></div></li>
-                    <li class="d-flex gap-3"><span class="sd-paso">2</span>
-                        <div><strong>CU09 · Alerta al 80 %</strong>
-                            <div class="small text-tenue">Al consumir el 80 % del plazo hábil se avisa al grupo responsable y al Supervisor OTI.</div></div></li>
-                    <li class="d-flex gap-3"><span class="sd-paso">3</span>
-                        <div><strong>CU10 · Escalamiento automático</strong>
-                            <div class="small text-tenue">Al vencer el ciclo, el ticket pasa de N1 a N2 y luego al Supervisor OTI.</div></div></li>
-                </ul>
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label for="username" class="form-label small fw-semibold">Usuario</label>
+                <input type="text" class="form-control" id="username" name="username" autocomplete="username" required
+                       th:value="${param.usuario != null} ? ${param.usuario[0]} : ''" th:autofocus="${param.usuario == null}">
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label small fw-semibold">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" autocomplete="current-password"
+                       required th:autofocus="${param.usuario != null}">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+        </form>
 
-                <div th:if="${modoDemo}">
-                    <h2 class="h6 sd-titulo mb-2"><i class="bi bi-people me-1"></i>Usuarios de prueba (perfil demo)</h2>
-                    <p class="small text-tenue mb-2">Haga clic para completar el formulario.</p>
-                    <div class="d-grid gap-2">
-                        <button type="button" class="btn btn-outline-primary text-start js-credencial"
-                                th:each="u : ${usuariosPrueba}" th:with="r=${@ui.rol(u.rol())}"
-                                th:attr="data-usuario=${u.usuario()}">
-                            <i class="bi me-2" th:classappend="${r.icono()}"></i>
-                            <strong th:text="${u.usuario()}">ufinal</strong>
-                            <span class="small" th:text="' · ' + ${r.etiqueta()}"> · Usuario Final</span>
-                        </button>
-                    </div>
-                </div>
-                <p class="small text-tenue mb-0" th:unless="${modoDemo}">
-                    <i class="bi bi-info-circle me-1"></i>Las credenciales de prueba están en el README del repositorio.
-                </p>
-            </section>
+        <div class="mt-4 pt-3 border-top" th:if="${modoDemo}">
+            <p class="small text-tenue mb-2">Usuarios de prueba</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-light border js-credencial" th:each="u : ${usuariosPrueba}"
+                        th:attr="data-usuario=${u.usuario()}" th:title="${@ui.rol(u.rol()).etiqueta()}"
+                        th:text="${u.usuario()}">ufinal</button>
+            </div>
         </div>
-    </div>
+    </section>
 </main>
 
 <th:block th:replace="~{fragmentos :: scripts}"></th:block>
@@ -94,7 +47,6 @@
         boton.addEventListener('click', function () {
             document.getElementById('username').value = boton.dataset.usuario;
             document.getElementById('password').value = boton.dataset.usuario + '123';
-            document.getElementById('password').focus();
         });
     });
 </script>

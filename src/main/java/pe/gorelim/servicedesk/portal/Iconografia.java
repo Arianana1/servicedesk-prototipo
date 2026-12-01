@@ -40,24 +40,24 @@ public class Iconografia {
                     "Plazo de 24 h hábiles por ciclo; alerta a 19 h 12 min (Tabla 4).")));
 
     private static final Map<TipoEvento, Simbolo> EVENTOS = new EnumMap<>(Map.of(
-            TipoEvento.CREACION, new Simbolo("bi-plus-circle", "evento-creacion", "Creación · CU01",
+            TipoEvento.CREACION, new Simbolo("bi-plus-circle", "evento-creacion", "Registro",
                     "CU01: el ticket se registró con su primer ciclo SLA en la bandeja N1 de su categoría."),
-            TipoEvento.ALERTA_80, new Simbolo("bi-bell-fill", "evento-alerta", "Alerta 80 % · CU09",
+            TipoEvento.ALERTA_80, new Simbolo("bi-bell-fill", "evento-alerta", "Alerta 80 %",
                     "Regla CU09: el consumo del ciclo alcanzó el umbral de la política; se avisa al grupo y al Supervisor."),
             TipoEvento.ESCALAMIENTO, new Simbolo("bi-arrow-up-right-circle-fill", "evento-escalamiento",
-                    "Escalamiento · CU10",
+                    "Escalamiento",
                     "CU10: el ciclo venció; la cadena de niveles derivó el ticket y se abrió un ciclo nuevo con el plazo íntegro."),
-            TipoEvento.VENCIMIENTO_FINAL, new Simbolo("bi-x-octagon-fill", "evento-final", "Vencimiento final · CU10",
+            TipoEvento.VENCIMIENTO_FINAL, new Simbolo("bi-x-octagon-fill", "evento-final", "Vencimiento final",
                     "CU10 (FA3): venció el ciclo del Supervisor OTI; el incumplimiento se registra una sola vez.")));
 
     private static final Map<SemaforoSla, Simbolo> SEMAFOROS = new EnumMap<>(Map.of(
             SemaforoSla.EN_PLAZO, new Simbolo("bi-check-circle-fill", "sla-plazo", "En plazo",
                     "Consumo por debajo del umbral de alerta de la política SLA."),
-            SemaforoSla.EN_ALERTA, new Simbolo("bi-bell-fill", "sla-alerta", "En alerta · CU09",
+            SemaforoSla.EN_ALERTA, new Simbolo("bi-bell-fill", "sla-alerta", "En alerta",
                     "El consumo alcanzó el umbral (80 %): la regla CU09 emite una alerta única por ciclo."),
-            SemaforoSla.VENCIDO, new Simbolo("bi-hourglass-bottom", "sla-vencido", "Vencido · CU10",
+            SemaforoSla.VENCIDO, new Simbolo("bi-hourglass-bottom", "sla-vencido", "Vencido",
                     "El ciclo llegó al 100 %: la siguiente ejecución del Planificador SLA lo escalará (CU10)."),
-            SemaforoSla.INCUMPLIDO, new Simbolo("bi-x-octagon-fill", "sla-incumplido", "Incumplimiento final · CU10",
+            SemaforoSla.INCUMPLIDO, new Simbolo("bi-x-octagon-fill", "sla-incumplido", "Incumplido",
                     "Venció el ciclo del Supervisor OTI: no hay nivel superior y el ciclo deja de evaluarse."),
             SemaforoSla.DETENIDO, new Simbolo("bi-pause-circle-fill", "sla-detenido", "SLA detenido",
                     "La incidencia está resuelta o cerrada: su SLA no se computa.")));

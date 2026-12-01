@@ -5,71 +5,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · Mesa de Ayuda OTI'">Mesa de Ayuda OTI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
 
-<!-- Barra superior: navegación, reloj institucional (hora de Lima), rol activo y cambio rápido de usuario. -->
-<nav th:fragment="barra(activa)" class="navbar navbar-expand-lg navbar-dark sd-navbar shadow-sm">
-    <div class="container-xl">
+<!-- Barra superior: navegación, hora de Lima, usuario activo y cambio rápido de usuario. -->
+<nav th:fragment="barra(activa)" class="navbar navbar-expand-md navbar-dark sd-navbar">
+    <div class="container-lg">
         <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/monitor}">
-            <i class="bi bi-shield-check fs-4"></i>
-            <span>Mesa de Ayuda OTI <small class="fw-normal opacity-75 d-none d-sm-inline">· GORELIM</small></span>
+            <i class="bi bi-shield-check"></i>Mesa de Ayuda OTI
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú" th:if="${usuarioActual != null}">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="menuPrincipal" th:if="${usuarioActual != null}">
-            <ul class="navbar-nav me-auto gap-1 mt-2 mt-lg-0 text-nowrap">
+            <ul class="navbar-nav me-auto">
                 <li class="nav-item" th:if="${esUsuarioFinal}">
                     <a class="nav-link" th:classappend="${activa == 'registrar'} ? 'active'" th:href="@{/incidencias/nueva}">
-                        <i class="bi bi-plus-square me-1"></i>Registrar <span class="d-lg-none d-xxl-inline">incidencia</span> <span class="sd-cu ms-1">CU01</span>
-                    </a>
+                        <i class="bi bi-plus-lg me-1"></i>Registrar</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" th:classappend="${activa == 'monitor'} ? 'active'" th:href="@{/monitor}">
-                        <i class="bi bi-activity me-1"></i>Monitor SLA <span class="sd-cu ms-1">CU09 · CU10</span>
-                    </a>
+                        <i class="bi bi-activity me-1"></i>Monitor SLA</a>
                 </li>
             </ul>
-            <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 text-white my-2 my-lg-0 text-nowrap">
-                <span class="sd-reloj small" title="Hora institucional (America/Lima) según el reloj de la aplicación">
+            <div class="d-flex align-items-center gap-3 text-white small">
+                <span class="sd-hora" title="Hora de Lima (reloj de la aplicación)">
                     <i class="bi bi-clock me-1"></i><span class="js-reloj-lima" th:attr="data-epoch=${ahoraEpochMs}">--</span>
                 </span>
-                <span class="sd-rol" th:with="r=${@ui.rol(rolActual)}" th:title="${r != null} ? ${r.ayuda()}">
-                    <i class="bi" th:classappend="${r != null} ? ${r.icono()}"></i>
-                    <span th:text="${r != null} ? ${r.etiqueta()} : ${rolActual}">Rol</span>
-                    · <span th:text="${usuarioActual}">usuario</span>
-                </span>
                 <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                        <i class="bi bi-people me-1"></i>Cambiar usuario
+                    <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                            th:with="r=${@ui.rol(rolActual)}">
+                        <i class="bi bi-person-circle me-1"></i><span th:text="${usuarioActual}">ufinal</span>
+                        <span class="opacity-75 d-none d-lg-inline" th:if="${r != null}" th:text="'· ' + ${r.etiqueta()}">· Rol</span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li><h6 class="dropdown-header">Usuarios de prueba</h6></li>
-                        <li th:each="u : ${usuariosPrueba}" th:with="r=${@ui.rol(u.rol())}">
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header">Cambiar a</h6></li>
+                        <li th:each="u : ${usuariosPrueba}" th:if="${u.usuario() != usuarioActual}">
                             <form th:action="@{/logout}" method="post" class="m-0">
                                 <input type="hidden" name="cambiarA" th:value="${u.usuario()}">
-                                <button type="submit" class="dropdown-item d-flex align-items-center gap-2"
-                                        th:disabled="${u.usuario() == usuarioActual}">
-                                    <i class="bi" th:classappend="${r.icono()}"></i>
-                                    <span><strong th:text="${u.usuario()}">ufinal</strong>
-                                        <small class="text-tenue d-block" th:text="${r.etiqueta()}">Rol</small></span>
+                                <button type="submit" class="dropdown-item">
+                                    <strong th:text="${u.usuario()}">tecn1</strong>
+                                    <span class="text-tenue small" th:text="' · ' + ${@ui.rol(u.rol()).etiqueta()}"> · Rol</span>
                                 </button>
                             </form>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post" class="m-0">
-                                <button type="submit" class="dropdown-item text-danger">
-                                    <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
-                                </button>
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</button>
                             </form>
                         </li>
                     </ul>
@@ -79,67 +67,46 @@
     </div>
 </nav>
 
-<!-- Barra de control de simulación: solo en el perfil demo (RelojDemo + Planificador SLA). -->
-<section th:fragment="barraDemo" th:if="${modoDemo}" class="sd-demo py-2 border-bottom border-primary-subtle">
-    <div class="container-xl d-flex flex-wrap align-items-center gap-2">
-        <span class="fw-semibold me-1"><i class="bi bi-sliders me-1"></i>Simulación (perfil demo)</span>
-        <span class="small opacity-75 me-2 d-none d-md-inline">Adelante el reloj y ejecute el Planificador SLA para ver la alerta CU09 y el escalamiento CU10.</span>
-        <div class="btn-group" role="group" aria-label="Adelantar reloj">
-            <button type="button" class="btn btn-light js-demo" data-url="/demo/reloj?minutos=30"><i class="bi bi-fast-forward"></i> +30 min</button>
-            <button type="button" class="btn btn-light js-demo" data-url="/demo/reloj?minutos=60">+1 h</button>
-            <button type="button" class="btn btn-light js-demo" data-url="/demo/reloj?minutos=120">+2 h</button>
-            <button type="button" class="btn btn-light js-demo" data-url="/demo/reloj/siguiente-dia-habil"
-                    title="Salta al siguiente día hábil a las 08:00 (sin fines de semana ni feriados)">
-                <i class="bi bi-calendar-check"></i> Siguiente día hábil
-            </button>
-        </div>
-        <div class="input-group input-group-sm w-auto">
-            <input type="datetime-local" class="form-control js-demo-instante" aria-label="Fecha y hora de Lima">
-            <button type="button" class="btn btn-outline-light js-demo-fijar"><i class="bi bi-clock-history"></i> Fijar</button>
-        </div>
-        <button type="button" class="btn btn-warning ms-lg-auto js-demo-planificador"
-                title="Invoca ahora POST /internal/jobs/evaluar-sla con el token técnico, como lo hace el Planificador SLA">
-            <i class="bi bi-play-circle-fill"></i> Ejecutar Planificador SLA <span class="sd-cu ms-1 bg-white">CU09 · CU10</span>
+<!-- Barra de simulación: solo en el perfil demo. -->
+<section th:fragment="barraDemo" th:if="${modoDemo}" class="sd-demo py-2">
+    <div class="container-lg d-flex flex-wrap align-items-center gap-2">
+        <span class="text-tenue me-1"><i class="bi bi-sliders me-1"></i>Demo</span>
+        <button type="button" class="btn btn-sm btn-light border js-demo" data-url="/demo/reloj?minutos=30">+30 min</button>
+        <button type="button" class="btn btn-sm btn-light border js-demo" data-url="/demo/reloj?minutos=60">+1 h</button>
+        <button type="button" class="btn btn-sm btn-light border js-demo" data-url="/demo/reloj/siguiente-dia-habil">Día hábil siguiente</button>
+        <button type="button" class="btn btn-sm btn-primary ms-auto js-demo-planificador"
+                title="Ejecuta ahora la evaluación SLA (alerta CU09 y escalamiento CU10)">
+            <i class="bi bi-play-fill"></i> Ejecutar Planificador SLA
         </button>
     </div>
     <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div class="toast align-items-center text-bg-dark border-0 js-demo-toast" role="status" aria-live="polite" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body js-demo-mensaje">Listo</div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
-            </div>
+        <div class="toast text-bg-dark border-0 js-demo-toast" role="status" aria-live="polite">
+            <div class="toast-body js-demo-mensaje">Listo</div>
         </div>
     </div>
 </section>
 
-<!-- Scripts comunes: Bootstrap, reloj de Lima, tooltips y barra de simulación. -->
+<!-- Scripts comunes: Bootstrap, reloj de Lima y barra de simulación. -->
 <th:block th:fragment="scripts">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         (function () {
-            // Reloj institucional: parte de la hora del servidor (reloj de la aplicación) y avanza cada segundo.
-            var relojes = document.querySelectorAll('.js-reloj-lima');
             var formato = new Intl.DateTimeFormat('es-PE', {
                 timeZone: 'America/Lima', weekday: 'short', day: '2-digit', month: '2-digit',
-                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                hour: '2-digit', minute: '2-digit', hour12: false
             });
-            relojes.forEach(function (reloj) {
+            document.querySelectorAll('.js-reloj-lima').forEach(function (reloj) {
                 var desfase = Number(reloj.dataset.epoch) - Date.now();
-                function pintar() { reloj.textContent = formato.format(new Date(Date.now() + desfase)) + ' · Lima'; }
+                function pintar() { reloj.textContent = formato.format(new Date(Date.now() + desfase)); }
                 pintar();
                 setInterval(pintar, 1000);
             });
 
-            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
-                new bootstrap.Tooltip(el);
-            });
-
-            // Barra de simulación (perfil demo).
             var toastEl = document.querySelector('.js-demo-toast');
             function avisar(texto) {
                 if (!toastEl) { return; }
                 document.querySelector('.js-demo-mensaje').textContent = texto;
-                bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 }).show();
+                bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
             }
             function post(url) {
                 return fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' } }).then(function (r) {
@@ -147,38 +114,21 @@
                     return r.json();
                 });
             }
-            function recargar() { setTimeout(function () { window.location.reload(); }, 1500); }
+            function recargar() { setTimeout(function () { window.location.reload(); }, 1200); }
             document.querySelectorAll('.js-demo').forEach(function (boton) {
                 boton.addEventListener('click', function () {
-                    post(boton.dataset.url).then(function (estado) {
-                        avisar('Reloj de demostración: ' + estado.ahoraLima);
-                        recargar();
-                    }).catch(function (e) { avisar('No se pudo ajustar el reloj: ' + e.message); });
+                    post(boton.dataset.url).then(function (estado) { avisar('Reloj: ' + estado.ahoraLima); recargar(); })
+                        .catch(function (e) { avisar('No se pudo ajustar el reloj (' + e.message + ')'); });
                 });
             });
-            var fijar = document.querySelector('.js-demo-fijar');
-            if (fijar) {
-                fijar.addEventListener('click', function () {
-                    var valor = document.querySelector('.js-demo-instante').value;
-                    if (!valor) { avisar('Elija una fecha y hora.'); return; }
-                    post('/demo/reloj?instante=' + encodeURIComponent(valor)).then(function (estado) {
-                        avisar('Reloj fijado: ' + estado.ahoraLima);
-                        recargar();
-                    }).catch(function (e) { avisar('No se pudo fijar el reloj: ' + e.message); });
-                });
-            }
             var planificador = document.querySelector('.js-demo-planificador');
             if (planificador) {
                 planificador.addEventListener('click', function () {
                     planificador.disabled = true;
                     post('/demo/planificador/ejecutar').then(function (r) {
-                        avisar('Planificador SLA: ' + r.evaluados + ' ciclo(s) evaluado(s) · ' + r.alertas + ' alerta(s) CU09 · '
-                            + r.escalados + ' escalamiento(s) CU10 · ' + r.vencimientosFinales + ' vencimiento(s) final(es)');
+                        avisar(r.alertas + ' alerta(s) · ' + r.escalados + ' escalamiento(s) · ' + r.vencimientosFinales + ' vencimiento(s) final(es)');
                         recargar();
-                    }).catch(function (e) {
-                        avisar('No se pudo ejecutar el Planificador SLA: ' + e.message);
-                        planificador.disabled = false;
-                    });
+                    }).catch(function (e) { avisar('No se pudo ejecutar (' + e.message + ')'); planificador.disabled = false; });
                 });
             }
         })();

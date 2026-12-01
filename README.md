@@ -28,10 +28,12 @@ El Monitor SLA filtra según el rol: el Usuario Final ve sus incidencias; `tecn1
 efecto de CU01, CU09 y CU10. La barra superior muestra el rol activo, la hora institucional de Lima y un menú
 «Cambiar usuario». Al iniciar sesión, el Usuario Final va al registro y los demás roles al Monitor SLA.
 
-En el perfil demo aparece la **barra de simulación**: +30 min, +1 h, +2 h, «Siguiente día hábil», fijar una fecha y
-**«Ejecutar Planificador SLA»**, que invoca la API interna como lo hace el planificador. El interruptor
-«Actualizar cada 10 s» del monitor permite ver cómo el despachador cambia los avisos de *Pendiente* a *Enviado*. Los avisos se
-simulan (tabla `notificacion` + log de la aplicación); no hay SMTP real ni integración con Active Directory.
+En el perfil demo aparece una barra de simulación ligera: +30 min, +1 h, «Día hábil siguiente» y
+**«Ejecutar Planificador SLA»**, que invoca la API interna como lo hace el planificador. El interruptor «Auto (10 s)»
+del monitor permite ver cómo el despachador cambia los avisos de *Pendiente* a *Enviado*.
+
+Colores: verde = en plazo, ámbar = alerta del 80 % (CU09), rojo = vencido (CU10), gris = incumplimiento final.
+Prioridad: rojo Crítica, naranja Alta, azul Media, verde Baja.
 
 ## Requisitos
 
@@ -115,7 +117,7 @@ reduce el período del Planificador SLA a 15 s y habilita la consola H2.
 
 Guion de demostración desde la interfaz: inicie sesión como `ufinal`, registre una «Caída de red» con urgencia ALTA
 (Crítica, vence en 2 h hábiles), abra el Monitor SLA y use la barra de simulación: +1 h y luego +30 min (≈ 90 %) →
-«Ejecutar Planificador SLA» muestra la alerta CU09; +30 min → el ticket se escala a N2 (CU10). Cambie a `tecn2` para
+«Ejecutar Planificador SLA» muestra la alerta CU09; +30 min y otra ejecución → el ticket se escala a N2 (CU10). Cambie a `tecn2` para
 verlo en su bandeja y a `sup` para seguir hasta el vencimiento final.
 
 Guion de demostración con curl (Figura 27):
