@@ -1,0 +1,4 @@
+# Finales de línea correctos para el Maven Wrapper en Windows y en Unix.
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.java text eol=lf

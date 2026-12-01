@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registrar incidencia · Mesa de Ayuda OTI</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header class="barra">
+    <strong>GORELIM · OTI — Mesa de Ayuda de TI</strong>
+    <form th:action="@{/logout}" method="post">
+        <span th:text="${usuario}">ufinal</span>
+        <button type="submit">Cerrar sesión</button>
+    </form>
+</header>
+<main class="contenedor">
+    <section class="tarjeta">
+        <h1>Registrar incidencia</h1>
+
+        <div class="alerta error" role="alert" th:if="${errores.containsKey('general')}"
+             th:text="${errores['general']}">Fallo temporal.</div>
+        <div class="alerta error" role="alert" th:if="${!errores.isEmpty() and !errores.containsKey('general')}">
+            Revise los campos marcados y vuelva a enviar el formulario.
+        </div>
+
+        <form th:action="@{/incidencias}" th:object="${formulario}" method="post"
+              enctype="multipart/form-data" novalidate>
+
+            <div class="campo" th:classappend="${errores.containsKey('tipoId')} ? 'con-error'">
+                <label for="tipoId">Tipo de incidencia</label>
+                <select th:field="*{tipoId}">
+                    <option value="">— Seleccione —</option>
+                    <option th:each="tipo : ${tipos}" th:value="${tipo.id}" th:text="${tipo.nombre}"
+                            th:attr="data-categoria=${tipo.categoria}">Tipo</option>
+                </select>
+                <p class="error" th:if="${errores.containsKey('tipoId')}" th:text="${errores['tipoId']}"></p>
+            </div>
+
+            <div class="campo" th:classappend="${errores.containsKey('areaId')} ? 'con-error'">
+                <label for="areaId">Área institucional</label>
+                <select th:field="*{areaId}">
+                    <option value="">— Seleccione —</option>
+                    <option th:each="area : ${areas}" th:value="${area.id}" th:text="${area.nombre}">Área</option>
+                </select>
+                <p class="error" th:if="${errores.containsKey('areaId')}" th:text="${errores['areaId']}"></p>
+            </div>
+
+            <fieldset class="campo" th:classappend="${errores.containsKey('urgencia')} ? 'con-error'">
+                <legend>Urgencia</legend>
+                <div class="opciones">
+                    <label th:each="u : ${urgencias}">
+                        <input type="radio" th:field="*{urgencia}" th:value="${u}">
+                        <span th:text="${u}">ALTA</span>
+                    </label>
+                </div>
+                <p class="error" th:if="${errores.containsKey('urgencia')}" th:text="${errores['urgencia']}"></p>
+            </fieldset>
+
+            <div class="campo" th:classappend="${errores.containsKey('descripcion')} ? 'con-error'">
+                <label for="descripcion">Descripción</label>
+                <textarea th:field="*{descripcion}" maxlength="1000"></textarea>
+                <p class="ayuda">Entre 10 y 1000 caracteres.</p>
+                <p class="error" th:if="${errores.containsKey('descripcion')}" th:text="${errores['descripcion']}"></p>
+            </div>
+
+            <!-- Dato propio de la categoría: se muestra el que corresponde al tipo elegido. -->
+            <div class="campo dato-propio" data-categoria="INFRAESTRUCTURA"
+                 th:classappend="${errores.containsKey('codigoEquipo')} ? 'con-error'">
+                <label for="codigoEquipo">Código patrimonial o ubicación del equipo (Infraestructura)</label>
+                <input type="text" th:field="*{codigoEquipo}" maxlength="100">
+                <p class="error" th:if="${errores.containsKey('codigoEquipo')}" th:text="${errores['codigoEquipo']}"></p>
+            </div>
+            <div class="campo dato-propio" data-categoria="APLICACIONES"
+                 th:classappend="${errores.containsKey('sistemaAfectado')} ? 'con-error'">
+                <label for="sistemaAfectado">Sistema afectado (Aplicaciones)</label>
+                <input type="text" th:field="*{sistemaAfectado}" maxlength="100">
+                <p class="error" th:if="${errores.containsKey('sistemaAfectado')}" th:text="${errores['sistemaAfectado']}"></p>
+            </div>
+
+            <div class="campo" th:classappend="${errores.containsKey('adjunto')} ? 'con-error'">
+                <label for="adjunto">Adjunto (opcional)</label>
+                <input type="file" id="adjunto" name="adjunto"
+                       accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+                <p class="ayuda">JPG, PNG o PDF de hasta 10 MB. Si corrige otros campos, vuelva a seleccionar el archivo.</p>
+                <p class="error" th:if="${errores.containsKey('adjunto')}" th:text="${errores['adjunto']}"></p>
+            </div>
+
+            <div class="acciones">
+                <button type="submit" class="boton">Enviar</button>
+                <a class="enlace" th:href="@{/incidencias/nueva}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+<script>
+    (function () {
+        var tipo = document.getElementById('tipoId');
+        var bloques = document.querySelectorAll('.dato-propio');
+        function actualizar() {
+            var opcion = tipo.options[tipo.selectedIndex];
+            var categoria = opcion ? opcion.getAttribute('data-categoria') : null;
+            bloques.forEach(function (bloque) {
+                bloque.hidden = bloque.getAttribute('data-categoria') !== categoria;
+            });
+        }
+        tipo.addEventListener('change', actualizar);
+        actualizar();
+    })();
+</script>
+</body>
+</html>

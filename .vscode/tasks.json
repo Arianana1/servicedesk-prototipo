@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "mvnw: spring-boot:run (normal)",
+      "type": "shell",
+      "command": "./mvnw spring-boot:run",
+      "windows": { "command": ".\\mvnw.cmd spring-boot:run" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "mvnw: spring-boot:run (demo)",
+      "type": "shell",
+      "command": "./mvnw spring-boot:run '-Dspring-boot.run.profiles=demo'",
+      "windows": { "command": ".\\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=demo'" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "mvnw: test (+ JaCoCo)",
+      "type": "shell",
+      "command": "./mvnw test",
+      "windows": { "command": ".\\mvnw.cmd test" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

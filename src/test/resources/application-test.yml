@@ -1,0 +1,13 @@
+# Perfil de pruebas: el Planificador SLA y el despachador no se programan;
+# las pruebas invocan la API interna y el despachador directamente con un reloj controlado.
+servicedesk:
+  programacion:
+    habilitada: false
+
+spring:
+  thymeleaf:
+    cache: true
+
+logging:
+  level:
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF

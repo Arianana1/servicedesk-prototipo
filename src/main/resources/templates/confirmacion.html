@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Incidencia registrada · Mesa de Ayuda OTI</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header class="barra">
+    <strong>GORELIM · OTI — Mesa de Ayuda de TI</strong>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Cerrar sesión</button>
+    </form>
+</header>
+<main class="contenedor">
+    <section class="tarjeta" th:object="${resultado}">
+        <div class="alerta exito" role="status">La incidencia se registró correctamente.</div>
+        <h1>Código: <span class="codigo" th:text="*{codigo}">INC-202611-0001</span></h1>
+        <dl class="resumen">
+            <dt>Tipo</dt>
+            <dd th:text="*{tipo}">Caída de red</dd>
+            <dt>Categoría</dt>
+            <dd th:text="*{categoria}">INFRAESTRUCTURA</dd>
+            <dt>Prioridad</dt>
+            <dd th:text="*{prioridad}">CRITICA</dd>
+            <dt>Estado</dt>
+            <dd th:text="*{estado}">ABIERTA</dd>
+            <dt>Nivel</dt>
+            <dd th:text="*{nivel}">N1</dd>
+            <dt>Bandeja</dt>
+            <dd th:text="*{bandeja}">N1-INFRAESTRUCTURA</dd>
+            <dt>Inicio del ciclo SLA</dt>
+            <dd th:text="${inicioLima}">23/11/2026 09:00</dd>
+            <dt>Vencimiento del ciclo</dt>
+            <dd th:text="${venceLima}">23/11/2026 11:00</dd>
+        </dl>
+        <div class="acciones">
+            <a class="boton" th:href="@{/incidencias/nueva}">Registrar otra incidencia</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

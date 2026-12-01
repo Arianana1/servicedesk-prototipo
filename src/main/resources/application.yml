@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: servicedesk-prototipo
+  datasource:
+    url: jdbc:h2:mem:servicedesk;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  servlet:
+    multipart:
+      # Límite técnico del contenedor (12 MB); la regla de negocio (10 485 760 bytes) la aplica ValidadorAdjunto.
+      max-file-size: 12MB
+      max-request-size: 12MB
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+
+servicedesk:
+  programacion:
+    habilitada: true
+  planificador:
+    periodo-ms: 60000
+    retardo-inicial-ms: 10000
+  despachador:
+    periodo-ms: 5000
+  jobs:
+    # Secreto del token técnico de la API interna (cabecera X-Internal-Token).
+    # Se puede reemplazar con la variable de entorno SERVICEDESK_JOBS_TOKEN.
+    token: ${SERVICEDESK_JOBS_TOKEN:token-interno-demo}
+
+logging:
+  level:
+    pe.gorelim.servicedesk: INFO

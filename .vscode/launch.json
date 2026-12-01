@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "ServiceDesk (perfil normal)",
+      "request": "launch",
+      "mainClass": "pe.gorelim.servicedesk.ServiceDeskApplication",
+      "projectName": "servicedesk-prototipo",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "java",
+      "name": "ServiceDesk (perfil demo)",
+      "request": "launch",
+      "mainClass": "pe.gorelim.servicedesk.ServiceDeskApplication",
+      "projectName": "servicedesk-prototipo",
+      "cwd": "${workspaceFolder}",
+      "args": "--spring.profiles.active=demo"
+    }
+  ]
+}
