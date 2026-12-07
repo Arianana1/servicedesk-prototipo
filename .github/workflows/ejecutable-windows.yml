@@ -1,0 +1,82 @@
+# Construye en Windows un ejecutable autónomo (incluye su propio Java) que abre el prototipo en el perfil demo.
+# Resultado: artefacto «ServiceDesk-Demo-Windows» con ServiceDesk-Demo-Windows.zip.
+name: Ejecutable Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/main/**'
+      - 'pom.xml'
+      - '.github/workflows/ejecutable-windows.yml'
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilar el JAR ejecutable
+        run: .\mvnw.cmd -B clean package -DskipTests
+
+      - name: Empaquetar con jpackage (incluye el runtime de Java)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force entrada | Out-Null
+          Copy-Item target\servicedesk-prototipo-1.0.0.jar entrada\
+          jpackage --type app-image `
+            --name ServiceDesk-Demo `
+            --input entrada `
+            --main-jar servicedesk-prototipo-1.0.0.jar `
+            --win-console `
+            --arguments "--spring.profiles.active=demo" `
+            --java-options "-Dfile.encoding=UTF-8" `
+            --app-version 1.0.0 `
+            --vendor "Grupo 02 - DSI FISI UNMSM" `
+            --description "Mesa de Ayuda OTI - prototipo (perfil demo)" `
+            --dest salida
+
+      - name: Agregar instrucciones
+        shell: pwsh
+        run: |
+          @"
+          MESA DE AYUDA OTI - PROTOTIPO (perfil demo)
+
+          1. Doble clic en ServiceDesk-Demo.exe (no necesita Java instalado).
+          2. Espere el mensaje "Started ServiceDeskApplication" en la ventana negra; no la cierre.
+          3. Abra http://localhost:8080 en el navegador.
+             Usuarios: ufinal/ufinal123, tecn1/tecn1123, tecn2/tecn2123, sup/sup123
+          4. Para terminar, cierre la ventana negra o pulse Ctrl+C.
+
+          Si Windows muestra "Windows protegio su PC": Mas informacion -> Ejecutar de todas formas.
+          "@ | Set-Content -Encoding UTF8 salida\ServiceDesk-Demo\LEEME.txt
+
+      - name: Comprimir
+        shell: pwsh
+        run: Compress-Archive -Path salida\ServiceDesk-Demo -DestinationPath ServiceDesk-Demo-Windows.zip
+
+      - name: Probar que el ejecutable arranca
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath salida\ServiceDesk-Demo\ServiceDesk-Demo.exe -PassThru -NoNewWindow
+          $ok = $false
+          for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
+            Start-Sleep -Seconds 2
+            try { $r = Invoke-WebRequest -UseBasicParsing http://localhost:8080/login; $ok = $r.StatusCode -eq 200 } catch {}
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "El ejecutable no respondió en http://localhost:8080/login" }
+          Write-Host "El ejecutable arrancó y respondió 200 en /login"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ServiceDesk-Demo-Windows
+          path: ServiceDesk-Demo-Windows.zip
+          retention-days: 30
