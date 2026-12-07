@@ -94,4 +94,8 @@ jobs:
             gh release create demo-windows --target $env:GITHUB_SHA --title "Ejecutable Windows (perfil demo)" `
               --notes "Descargue ServiceDesk-Grupo02-Windows.zip, descomprimalo y haga doble clic en ServiceDesk-Grupo02.exe. No necesita Java instalado. Instrucciones en LEEME.txt."
           }
+          $notas = "Descargue ServiceDesk-Grupo02-Windows.zip, descomprimalo y haga doble clic en ServiceDesk-Grupo02.exe. No necesita Java instalado. Instrucciones en LEEME.txt."
           gh release upload demo-windows ServiceDesk-Grupo02-Windows.zip --clobber
+          gh release edit demo-windows --notes $notas
+          $viejos = gh release view demo-windows --json assets --jq '.assets[].name' | Where-Object { $_ -ne "ServiceDesk-Grupo02-Windows.zip" }
+          foreach ($v in $viejos) { gh release delete-asset demo-windows $v -y }
