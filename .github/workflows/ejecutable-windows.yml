@@ -1,5 +1,5 @@
 # Construye en Windows un ejecutable autónomo (incluye su propio Java) que abre el prototipo en el perfil demo.
-# Resultado: ServiceDesk-Demo-Windows.zip como artefacto y en la release «demo-windows» del repositorio.
+# Resultado: ServiceDesk-Grupo02-Windows.zip como artefacto y en la release «demo-windows» del repositorio.
 name: Ejecutable Windows
 
 on:
@@ -35,7 +35,7 @@ jobs:
           New-Item -ItemType Directory -Force entrada | Out-Null
           Copy-Item target\servicedesk-prototipo-1.0.0.jar entrada\
           jpackage --type app-image `
-            --name ServiceDesk-Demo `
+            --name ServiceDesk-Grupo02 `
             --input entrada `
             --main-jar servicedesk-prototipo-1.0.0.jar `
             --win-console `
@@ -52,23 +52,23 @@ jobs:
           @"
           MESA DE AYUDA OTI - PROTOTIPO (perfil demo)
 
-          1. Doble clic en ServiceDesk-Demo.exe (no necesita Java instalado).
+          1. Doble clic en ServiceDesk-Grupo02.exe (no necesita Java instalado).
           2. Espere el mensaje "Started ServiceDeskApplication" en la ventana negra; no la cierre.
           3. Abra http://localhost:8080 en el navegador.
              Usuarios: ufinal/ufinal123, tecn1/tecn1123, tecn2/tecn2123, sup/sup123
           4. Para terminar, cierre la ventana negra o pulse Ctrl+C.
 
           Si Windows muestra "Windows protegio su PC": Mas informacion -> Ejecutar de todas formas.
-          "@ | Set-Content -Encoding UTF8 salida\ServiceDesk-Demo\LEEME.txt
+          "@ | Set-Content -Encoding UTF8 salida\ServiceDesk-Grupo02\LEEME.txt
 
       - name: Comprimir
         shell: pwsh
-        run: Compress-Archive -Path salida\ServiceDesk-Demo -DestinationPath ServiceDesk-Demo-Windows.zip
+        run: Compress-Archive -Path salida\ServiceDesk-Grupo02 -DestinationPath ServiceDesk-Grupo02-Windows.zip
 
       - name: Probar que el ejecutable arranca
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath salida\ServiceDesk-Demo\ServiceDesk-Demo.exe -PassThru -NoNewWindow
+          $p = Start-Process -FilePath salida\ServiceDesk-Grupo02\ServiceDesk-Grupo02.exe -PassThru -NoNewWindow
           $ok = $false
           for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
             Start-Sleep -Seconds 2
@@ -80,8 +80,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ServiceDesk-Demo-Windows
-          path: ServiceDesk-Demo-Windows.zip
+          name: ServiceDesk-Grupo02-Windows
+          path: ServiceDesk-Grupo02-Windows.zip
           retention-days: 30
 
       - name: Publicar en la release «demo-windows»
@@ -92,6 +92,6 @@ jobs:
           gh release view demo-windows *> $null
           if ($LASTEXITCODE -ne 0) {
             gh release create demo-windows --target $env:GITHUB_SHA --title "Ejecutable Windows (perfil demo)" `
-              --notes "Descargue ServiceDesk-Demo-Windows.zip, descomprimalo y haga doble clic en ServiceDesk-Demo.exe. No necesita Java instalado. Instrucciones en LEEME.txt."
+              --notes "Descargue ServiceDesk-Grupo02-Windows.zip, descomprimalo y haga doble clic en ServiceDesk-Grupo02.exe. No necesita Java instalado. Instrucciones en LEEME.txt."
           }
-          gh release upload demo-windows ServiceDesk-Demo-Windows.zip --clobber
+          gh release upload demo-windows ServiceDesk-Grupo02-Windows.zip --clobber
